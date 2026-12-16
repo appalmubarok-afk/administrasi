@@ -498,7 +498,11 @@
     .sidebar, .sb-icon.spin .ico { transition: none; animation: none; }
   }
 
-</style>
+  .pt-atas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+  .pt-tabel td { vertical-align: top; }
+  .pt-mapel { margin-bottom: 10px; min-width: 240px; }
+  .pt-cek { display: inline-block; margin: 4px 10px 0 0; white-space: nowrap; }
+  </style>
 </head>
 <body>
   <!-- ===== SPRITE IKON (dipakai sidebar, tombol & filter) ===== -->
@@ -631,6 +635,7 @@
 
       <div class="sb-group">Kepegawaian</div>
       <button class="side-btn" data-page="buku-induk" title="Buku Induk Pegawai"><svg class="ico"><use href="#i-book"/></svg><span class="lbl">Buku Induk Pegawai</span></button>
+      <button class="side-btn" data-page="tugas" title="Pembagian Tugas"><svg class="ico"><use href="#i-filetext"/></svg><span class="lbl">Pembagian Tugas</span></button>
 
       <div class="sb-group admin-only">Sistem</div>
       <button class="side-btn admin-only" data-page="pengguna" title="Pengguna"><svg class="ico"><use href="#i-users"/></svg><span class="lbl">Pengguna</span></button>
@@ -864,6 +869,26 @@
     </section>
 
     <!-- BUKU INDUK PEGAWAI -->
+    <section id="page-tugas" class="page">
+      <div class="page-head"><h2>Pembagian Tugas</h2>
+        <div><button class="btn-secondary" onclick="ptSetting()">Setting</button> <button class="btn-primary" onclick="ptForm()">+ Tambah Pembagian Tugas</button></div></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Tahun Pelajaran</th><th>Semester</th><th>Nomor SK</th><th>Tanggal SK</th><th>Aksi</th></tr></thead><tbody id="tblTugas"></tbody></table></div>
+    </section>
+    <section id="page-tugas-detail" class="page"><div id="ptDetail"></div></section>
+    <section id="page-tugas-form" class="page">
+      <div class="page-head"><h2 id="ptJudul">Tambah Pembagian Tugas</h2><button class="btn-secondary" onclick="showPage('tugas')">Batal</button></div>
+      <div class="pt-atas">
+        <div class="form-row"><label for="ptTahun">Tahun Pelajaran</label><input id="ptTahun" placeholder="2026/2027"></div>
+        <div class="form-row"><label for="ptSemester">Semester</label><select id="ptSemester"><option>Ganjil</option><option>Genap</option></select></div>
+        <div class="form-row"><label for="ptNomor">Nomor SK</label><input id="ptNomor"></div>
+        <div class="form-row"><label for="ptTanggal">Tanggal SK</label><input type="date" id="ptTanggal"></div>
+      </div>
+      <p><label><input type="checkbox" id="ptSemua" onchange="ptSusunGuru();ptRender()"> Tampilkan semua pegawai aktif</label></p>
+      <div id="ptPeringatan" class="page-sub"></div>
+      <div class="table-wrap"><table class="data-table pt-tabel"><thead><tr><th>Nama Guru</th><th>Mapel dan Kelas Diampu</th><th>Guru Wali</th><th>Tugas Tambahan</th><th>Total JP</th></tr></thead><tbody id="ptBody"></tbody></table></div>
+      <div class="modal-actions"><button class="btn-primary" id="ptSimpan" onclick="ptSave()">Simpan Pembagian Tugas</button></div>
+    </section>
+
     <section id="page-buku-induk" class="page">
       <div class="page-head">
         <h2>Buku Induk Pegawai</h2>
@@ -995,6 +1020,7 @@
         <button class="more-item" onclick="showPage('kalender')"><svg class="ico"><use href="#i-calendar"/></svg>Kalender Pendidikan</button>
         <button class="more-item" onclick="showPage('jadwal')"><svg class="ico"><use href="#i-clock"/></svg>Jadwal Pelajaran</button>
         <button class="more-item" onclick="showPage('buku-induk')"><svg class="ico"><use href="#i-book"/></svg>Buku Induk Pegawai</button>
+        <button class="more-item" onclick="showPage('tugas')"><svg class="ico"><use href="#i-filetext"/></svg>Pembagian Tugas</button>
         <button class="more-item admin-only" onclick="showPage('pengguna')"><svg class="ico"><use href="#i-users"/></svg>Pengguna</button>
         <button class="more-item admin-only" onclick="showPage('setting')"><svg class="ico"><use href="#i-sliders"/></svg>Pengaturan</button>
         <button class="more-item" onclick="closeModal('moreSheet');muatUlangData()"><svg class="ico"><use href="#i-refresh"/></svg>Segarkan Data</button>
@@ -1210,6 +1236,17 @@
     </div>
   </div>
 
+  <div id="modalPtSetting" class="modal"><div class="modal-box modal-wide">
+    <h3>Setting Pembagian Tugas</h3>
+    <div class="form-row"><label>Daftar kelas (pisahkan dengan koma)</label><input id="ptsKelas"></div>
+    <div class="form-row"><label>Mata pelajaran: Nama | JP kelas VII | VIII | IX</label><textarea id="ptsMapel" rows="8"></textarea></div>
+    <div class="form-row"><label>Tugas tambahan: Nama | ekuivalen JP</label><textarea id="ptsTugas" rows="6"></textarea></div>
+    <div class="form-row"><label>Ekuivalen JP Guru Wali</label><input type="number" id="ptsWali" min="0"></div>
+    <div class="form-row"><label>Batas minimal JP</label><input type="number" id="ptsMin" min="0"></div>
+    <div class="form-row"><label>Batas maksimal JP</label><input type="number" id="ptsMax" min="0"></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modalPtSetting')">Batal</button><button class="btn-primary" onclick="ptSaveSetting()">Simpan Setting</button></div>
+  </div></div>
+
   <script>
   // ============ KONFIGURASI (ubah di sini) ============
   const CONFIG = {
@@ -1281,7 +1318,7 @@
   }
 
   // ============ DATA (dimuat sekali saat login, lalu dipakai dari memori) ============
-  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], users: [], settings: {} };
+  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], tugas: [], users: [], settings: {} };
 
   // Untuk memuat ulang satu kelompok data setelah tambah / ubah / hapus.
   const COLLECTIONS = {
@@ -1292,6 +1329,7 @@
     permintaan:  { action: 'getPermintaanSurat', render: () => renderPermintaan() },
     kalender:    { action: 'getKalender',        render: () => renderKalender() },
     jadwal:      { action: 'getJadwal',          render: () => renderJadwal() },
+    tugas:       { action: 'getTugas',           render: () => renderTugas() },
     users:       { action: 'getUsers',           render: () => renderUsers() },
     settings:    { action: 'getSettings',        render: () => renderSettingForm() }
   };
@@ -1304,7 +1342,7 @@
 
   function renderAll() {
     renderDashboard(); renderSuratMasuk(); renderSuratKeluar(); renderArsip();
-    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderSettingForm(); renderUsers();
+    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderTugas(); renderSettingForm(); renderUsers();
   }
 
   function reloadData(key) {
@@ -1343,7 +1381,7 @@
 
   const PAGE_TITLES = {
     'dashboard': 'Dashboard', 'surat-masuk': 'Surat Masuk', 'surat-keluar': 'Surat Keluar', 'arsip': 'Arsip',
-    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
+    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'tugas': 'Pembagian Tugas', 'tugas-detail': 'Detail Pembagian Tugas', 'tugas-form': 'Form Pembagian Tugas', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
   };
 
   function toggleSidebar() { document.getElementById('shell').classList.toggle('collapsed'); }
@@ -2477,6 +2515,127 @@
       })
       .finally(() => { btn.disabled = false; btn.textContent = 'Simpan'; });
     return false;
+  }
+
+  // ============ PEMBAGIAN TUGAS ============
+  const PT_DEFAULT = {
+    kelas: ['VII A','VIII A','IX A'],
+    mapel: [['Pendidikan Agama Islam',2],['Pendidikan Pancasila',2],['Bahasa Indonesia',5],['Matematika',4],['IPA',4],['IPS',3],['Bahasa Inggris',3],['PJOK',2],['Informatika',2],['Seni Budaya / Prakarya',2],['Muatan Lokal',2]].map(m => [m[0], m[1], m[1], m[1]]),
+    tugas: [['Wakil Kepala Sekolah',12],['Kepala Perpustakaan',12],['Kepala Laboratorium',12],['Wali Kelas',2],['Pembina OSIS',2],['Pembina Ekstrakurikuler',2],['Koordinator Kokurikuler',2],['Guru Piket',1]],
+    wali: 2, min: 24, max: 40
+  };
+  let PT = { id: '', guru: [], lama: [] };
+  function ptJson(s, d) { try { return JSON.parse(s) || d; } catch (e) { return d; } }
+  function ptCfg() { return Object.assign({}, PT_DEFAULT, ptJson((DB.settings || {}).TugasConfig, {})); }
+
+  function ptJpMapel(m, cfg) {
+    const row = cfg.mapel.find(x => x[0] === m.mapel);
+    if (!row) return 0;
+    return m.kelas.reduce((n, k) => {
+      const t = /^\s*(IX|9)/i.test(k) ? 3 : /^\s*(VIII|8)/i.test(k) ? 2 : 1;
+      return n + (Number(row[t]) || 0);
+    }, 0);
+  }
+  function ptTotal(g, cfg) {
+    return g.m.reduce((n, m) => n + ptJpMapel(m, cfg), 0) + (g.wali ? Number(cfg.wali) : 0) +
+      g.tg.reduce((n, t) => n + Number((cfg.tugas.find(x => x[0] === t) || [0, 0])[1]), 0);
+  }
+  function ptBadge(total, cfg) {
+    const ket = total < cfg.min ? 'Kurang ' + (cfg.min - total) + ' JP' : total > cfg.max ? 'Lebih ' + (total - cfg.max) + ' JP' : 'Sesuai';
+    return '<b>' + total + ' JP</b><br><small style="color:' + (ket === 'Sesuai' ? '#157a4f' : '#b02a2a') + '">' + ket + '</small>';
+  }
+
+  function renderTugas() {
+    const list = (DB.tugas || []).slice().sort((a, b) => String(b['Tahun Pelajaran'] + b['Semester']).localeCompare(a['Tahun Pelajaran'] + a['Semester']));
+    document.getElementById('tblTugas').innerHTML = list.map(s => '<tr><td>' + esc(s['Tahun Pelajaran']) + '</td><td>' + esc(s['Semester']) + '</td><td>' + esc(s['Nomor SK'] || '-') + '</td><td>' + esc(fmtDateLong(s['Tanggal SK'])) +
+      '</td><td><button class="btn-secondary btn-sm" onclick="ptDetail(\'' + esc(s.ID) + '\')">Detail</button></td></tr>').join('') ||
+      '<tr><td colspan="5">Belum ada SK. Klik "+ Tambah Pembagian Tugas" untuk membuatnya.</td></tr>';
+  }
+
+  function ptDetail(id) {
+    const s = DB.tugas.find(x => x.ID === id);
+    if (!s) return;
+    const d = ptJson(s.Data, { guru: [] }), cfg = d.cfg || ptCfg();
+    const rows = d.guru.map((g, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(g.nama) + '<br><small>' + esc(g.nip) + '</small></td><td>' +
+      (g.m.map(m => esc(m.mapel) + ': ' + esc(m.kelas.join(', ')) + ' (' + ptJpMapel(m, cfg) + ' JP)').join('<br>') || '-') +
+      '</td><td>' + (g.wali ? esc(g.wali) : '-') + '</td><td>' + (g.tg.map(esc).join('<br>') || '-') + '</td><td>' + ptBadge(ptTotal(g, cfg), cfg) + '</td></tr>').join('');
+    document.getElementById('ptDetail').innerHTML = '<div class="page-head"><div><h2>SK ' + esc(s['Tahun Pelajaran']) + ' Semester ' + esc(s['Semester']) + '</h2><p class="page-sub">' +
+      esc(s['Nomor SK'] || 'Tanpa nomor') + ', ' + esc(fmtDateLong(s['Tanggal SK'])) + '</p></div><div><button class="btn-secondary" onclick="showPage(\'tugas\')">Kembali</button> ' +
+      '<button class="btn-primary" onclick="ptForm(\'' + esc(id) + '\')">Edit</button> <button class="btn-danger" onclick="ptHapus(\'' + esc(id) + '\')">Hapus</button></div></div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>No</th><th>Nama Guru</th><th>Mapel dan Kelas</th><th>Guru Wali</th><th>Tugas Tambahan</th><th>Total JP</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    showPage('tugas-detail');
+  }
+
+  // Guru aktif dari Buku Induk, digabung dengan isian yang sudah ada.
+  function ptSusunGuru() {
+    const aktif = DB.pegawai.filter(p => String(p['Status'] || 'Aktif').toLowerCase() === 'aktif');
+    let guru = aktif.filter(p => /guru|kepala (sekolah|madrasah)|wali kelas/i.test(p['Jabatan']));
+    if (document.getElementById('ptSemua').checked || !guru.length) guru = aktif;
+    const isi = PT.guru.concat(PT.lama);
+    const terisi = g => g.m.length || g.wali || g.tg.length;
+    PT.lama = isi.filter(g => terisi(g) && !guru.some(p => p.ID === g.id));
+    PT.guru = guru.map(p => isi.find(g => g.id === p.ID) || { id: p.ID, nama: p['Nama Lengkap'], nip: p['NIP / NUPTK'] || '', m: [], wali: '', tg: [] });
+    PT.guru = PT.guru.concat(PT.lama); PT.lama = [];
+  }
+
+  function ptForm(id) {
+    const s = id ? DB.tugas.find(x => x.ID === id) : null;
+    PT = { id: s ? s.ID : '', guru: [], lama: s ? ptJson(s.Data, { guru: [] }).guru : [] };
+    const now = new Date(), y = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
+    document.getElementById('ptJudul').textContent = s ? 'Edit Pembagian Tugas' : 'Tambah Pembagian Tugas';
+    document.getElementById('ptTahun').value = s ? s['Tahun Pelajaran'] : y + '/' + (y + 1);
+    document.getElementById('ptSemester').value = s ? s['Semester'] : (now.getMonth() < 6 ? 'Genap' : 'Ganjil');
+    document.getElementById('ptNomor').value = s ? s['Nomor SK'] : '';
+    document.getElementById('ptTanggal').value = s ? s['Tanggal SK'] : '';
+    document.getElementById('ptSemua').checked = false;
+    ptSusunGuru(); ptRender(); showPage('tugas-form');
+  }
+
+  function ptRender() {
+    const cfg = ptCfg();
+    const opsi = (list, sel) => list.concat(sel && !list.includes(sel) ? [sel] : []).map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+    const cek = (val, on, aksi) => '<label class="pt-cek"><input type="checkbox" value="' + esc(val) + '"' + (on ? ' checked' : '') + ' onchange="' + aksi + '"> ' + esc(val) + '</label>';
+    document.getElementById('ptBody').innerHTML = PT.guru.map((g, i) => '<tr><td>' + esc(g.nama) + '<br><small>' + esc(g.nip) + '</small></td><td>' +
+      g.m.map((m, j) => '<div class="pt-mapel"><select onchange="PT.guru[' + i + '].m[' + j + '].mapel=this.value;ptRender()">' + opsi(cfg.mapel.map(x => x[0]), m.mapel) + '</select> ' +
+        '<button class="btn-danger" onclick="PT.guru[' + i + '].m.splice(' + j + ',1);ptRender()">Hapus</button><div>' +
+        cfg.kelas.map(k => cek(k, m.kelas.includes(k), 'ptToggle(PT.guru[' + i + '].m[' + j + '].kelas,this)')).join('') + '</div></div>').join('') +
+      '<button class="btn-secondary btn-sm" onclick="PT.guru[' + i + '].m.push({mapel:ptCfg().mapel[0][0],kelas:[]});ptRender()">+ Mapel</button></td>' +
+      '<td><input style="width:150px" placeholder="Kelas / murid dampingan" value="' + esc(g.wali) + '" onchange="PT.guru[' + i + '].wali=this.value.trim();ptRender()"></td><td>' +
+      cfg.tugas.map(t => cek(t[0], g.tg.includes(t[0]), 'ptToggle(PT.guru[' + i + '].tg,this)')).join('<br>') +
+      '</td><td>' + ptBadge(ptTotal(g, cfg), cfg) + '</td></tr>').join('') || '<tr><td colspan="5">Belum ada pegawai aktif di Buku Induk.</td></tr>';
+    const pakai = {};
+    PT.guru.forEach(g => g.m.forEach(m => m.kelas.forEach(k => { const key = m.mapel + ' ' + k; pakai[key] = (pakai[key] || 0) + 1; })));
+    const ganda = Object.keys(pakai).filter(k => pakai[k] > 1);
+    document.getElementById('ptPeringatan').textContent = ganda.length ? 'Perhatian, diampu lebih dari sekali: ' + ganda.join(', ') : '';
+  }
+  function ptToggle(arr, el) { if (el.checked) arr.push(el.value); else arr.splice(arr.indexOf(el.value), 1); ptRender(); }
+
+  function ptSave() {
+    const tahun = val('ptTahun').trim(), btn = document.getElementById('ptSimpan');
+    if (!/^\d{4}\/\d{4}$/.test(tahun)) return alert('Isi tahun pelajaran dengan format 2026/2027.');
+    const guru = PT.guru.filter(g => g.m.length || g.wali || g.tg.length);
+    if (!guru.length) return alert('Isi penugasan minimal untuk satu guru.');
+    btn.disabled = true;
+    api('saveTugas', PT.id, { tahun: tahun, semester: val('ptSemester'), nomor: val('ptNomor').trim(), tanggal: val('ptTanggal'), data: JSON.stringify({ cfg: ptCfg(), guru: guru }) })
+      .then(() => reloadData('tugas')).then(() => showPage('tugas')).catch(apiError).finally(() => { btn.disabled = false; });
+  }
+  function ptHapus(id) {
+    if (confirm('Hapus SK pembagian tugas ini?')) api('deleteTugas', id).then(() => reloadData('tugas')).then(() => showPage('tugas')).catch(apiError);
+  }
+
+  function ptSetting() {
+    const c = ptCfg(), set = (id, v) => document.getElementById(id).value = v;
+    set('ptsKelas', c.kelas.join(', ')); set('ptsMapel', c.mapel.map(r => r.join(' | ')).join('\n'));
+    set('ptsTugas', c.tugas.map(r => r.join(' | ')).join('\n')); set('ptsWali', c.wali); set('ptsMin', c.min); set('ptsMax', c.max);
+    openModal('modalPtSetting');
+  }
+  function ptSaveSetting() {
+    const baris = (id, n) => val(id).split('\n').map(s => s.split('|').map(x => x.trim())).filter(r => r[0])
+      .map(r => [r[0]].concat(Array.from({ length: n }, (_, i) => Number(r[i + 1] || r[1]) || 0)));
+    const cfg = { kelas: val('ptsKelas').split(',').map(s => s.trim()).filter(Boolean), mapel: baris('ptsMapel', 3), tugas: baris('ptsTugas', 1),
+      wali: Number(val('ptsWali')) || 0, min: Number(val('ptsMin')) || 0, max: Number(val('ptsMax')) || 0 };
+    if (!cfg.kelas.length || !cfg.mapel.length) return alert('Daftar kelas dan mata pelajaran wajib diisi.');
+    api('saveTugasConfig', JSON.stringify(cfg)).then(() => reloadData('settings')).then(() => closeModal('modalPtSetting')).catch(apiError);
   }
 
   // ============ UTIL ============
