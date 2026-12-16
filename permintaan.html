@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permintaan Surat - Aplikasi Administrasi</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+  :root { --hijau-tua:#0b3d2c; --hijau:#157a4f; --hijau-terang:#1fa06a; --hijau-muda:#eaf6f0; --emas:#c9a227; --emas-terang:#e8c766; --border:#e3e9e6; --teks:#1f2d27; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: 'Inter','Segoe UI',Roboto,Arial,sans-serif; color: var(--teks); -webkit-font-smoothing: antialiased;
+    background: radial-gradient(circle at 12% 8%, rgba(232,199,102,.16), transparent 42%), radial-gradient(circle at 90% 90%, rgba(31,160,106,.22), transparent 45%), linear-gradient(160deg, var(--hijau-tua) 0%, #0d4a37 45%, var(--hijau) 100%); }
+  h1, h2 { font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; }
+  .hidden { display: none !important; }
+  header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; color: #fff; }
+  .logo { height: 50px; width: 50px; object-fit: contain; background: #fff; border-radius: 12px; padding: 5px; }
+  header h1 { margin: 0; font-size: 21px; font-weight: 800; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .88; }
+  .kembali { margin-left: auto; color: #fff; text-decoration: none; border: 1.5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.14); border-radius: 9px; padding: 9px 15px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .kembali:hover { background: rgba(255,255,255,.26); }
+  main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px 40px; }
+  .card { background: rgba(255,255,255,.97); border-radius: 20px; padding: 28px 24px; box-shadow: 0 20px 50px rgba(11,61,44,.28); }
+  .card h2 { margin: 0 0 4px; text-align: center; color: var(--hijau-tua); font-size: 23px; }
+  .desc { text-align: center; color: #555; font-size: 14px; margin: 0 0 20px; }
+  .form-row { margin-bottom: 15px; display: flex; flex-direction: column; gap: 5px; }
+  .form-row label { font-size: 13px; font-weight: 600; color: var(--hijau-tua); }
+  input, select, textarea { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: #fcfdfc; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--hijau-terang); box-shadow: 0 0 0 3px rgba(31,160,106,.15); background: #fff; }
+  button.kirim { width: 100%; border: none; border-radius: 9px; padding: 12px 18px; font-size: 15px; font-weight: 600; cursor: pointer; color: #fff; background: linear-gradient(120deg, var(--hijau-tua), var(--hijau)); box-shadow: 0 4px 12px rgba(11,61,44,.25); }
+  button.kirim:disabled { opacity: .65; cursor: not-allowed; }
+  .alert-success { background: var(--hijau-muda); border: 1px solid var(--hijau); color: var(--hijau-tua); padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
+  .alert-error { background: #fdecea; border: 1px solid #b02a2a; color: #8a1f1f; padding: 12px 14px; border-radius: 10px; font-size: 14px; margin-bottom: 16px; }
+  footer { text-align: center; padding: 16px; font-size: 12px; color: rgba(255,255,255,.75); border-top: 1px solid rgba(255,255,255,.2); }
+  @media (max-width: 560px) { header { padding: 14px 16px; } header h1 { font-size: 18px; } .card { padding: 22px 16px; } .kembali .lbl { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <img id="logoImg" class="logo" style="display:none" onerror="this.style.display='none'" alt="Logo Sekolah">
+    <div>
+      <h1 class="js-app-title">Aplikasi Administrasi</h1>
+      <p class="js-school-name">SMP Islam Terpadu Al Mubarok</p>
+    </div>
+    <a class="kembali" href="index.html">← <span class="lbl">Beranda</span></a>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>📝 Ajukan Permintaan Surat</h2>
+      <p class="desc">Isi formulir berikut untuk mengajukan permintaan surat kepada administrasi sekolah.</p>
+      <div id="sukses" class="alert-success hidden">Permintaan surat berhasil dikirim. Silakan tunggu konfirmasi dari petugas lewat WhatsApp.</div>
+      <div id="galat" class="alert-error hidden"></div>
+      <form id="formPengajuan" onsubmit="return kirim(event)">
+        <div class="form-row">
+          <label for="pgJenisSurat">Jenis Surat</label>
+          <select id="pgJenisSurat" onchange="toggleLainnya()" required>
+            <option value="" disabled selected>-- Pilih Jenis Surat --</option>
+            <option>Surat Keterangan Aktif Sekolah</option>
+            <option>Surat Keterangan Lulus</option>
+            <option>Surat Keterangan Pindah Sekolah</option>
+            <option>Surat Rekomendasi Beasiswa</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-row hidden" id="pgJenisLainnyaRow">
+          <label for="pgJenisLainnya">Sebutkan Jenis Surat</label>
+          <input type="text" id="pgJenisLainnya" placeholder="Tuliskan jenis surat yang diajukan">
+        </div>
+        <div class="form-row"><label for="pgNama">Nama Lengkap Siswa / Pemohon</label><input type="text" id="pgNama" required></div>
+        <div class="form-row"><label for="pgKeperluan">Keperluan / Alasan Pengajuan</label><textarea id="pgKeperluan" rows="3" required></textarea></div>
+        <div class="form-row"><label for="pgNoWa">Nomor WA Aktif</label><input type="tel" id="pgNoWa" placeholder="08xxxxxxxxxx" required></div>
+        <div class="form-row"><label for="pgFile">Upload Berkas Pendukung (opsional)</label><input type="file" id="pgFile"></div>
+        <button type="submit" class="kirim" id="btnKirim">Kirim Permintaan</button>
+      </form>
+    </div>
+  </main>
+
+  <footer><span class="js-footer">© SMP Islam Terpadu Al Mubarok</span></footer>
+
+  <script>
+  // ============ KONFIGURASI: samakan API_URL dengan yang ada di index.html ============
+  const CONFIG = {
+    API_URL: 'https://script.google.com/macros/s/AKfycbyLf2sInkRY6F1GiEeKSolskQQW_ZVQijKxm5FfbWIkI2fYcdqA3s-4glSeqEeecjHgkg/exec',
+    APP_TITLE: 'Aplikasi Administrasi',
+    SCHOOL_NAME: 'SMP Islam Terpadu Al Mubarok'
+  };
+
+  async function api(action, ...args) {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // simple request: tanpa preflight CORS
+      body: JSON.stringify({ action: action, args: args })
+    });
+    if (!res.ok) throw new Error('Server error (' + res.status + ')');
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+    return json.data;
+  }
+
+  function val(id) { return document.getElementById(id).value; }
+  function tampil(id, teks) { const el = document.getElementById(id); if (teks !== undefined) el.textContent = teks; el.classList.remove('hidden'); }
+  function sembunyi(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function toggleLainnya() {
+    document.getElementById('pgJenisLainnyaRow').classList.toggle('hidden', val('pgJenisSurat') !== 'Lainnya');
+  }
+
+  // Baca file -> base64 -> upload ke backend -> callback(url). Callback('') jika tidak ada file / gagal.
+  function uploadThen(inputId, callback) {
+    const f = document.getElementById(inputId).files[0];
+    if (!f) { callback(''); return; }
+    const reader = new FileReader();
+    reader.onload = function () {
+      api('uploadFile', reader.result.split(',')[1], f.name, f.type)
+        .then(url => callback(url), err => { tampil('galat', 'Gagal upload berkas: ' + err.message); callback(null); });
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function kirim(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnKirim');
+    sembunyi('sukses'); sembunyi('galat');
+    btn.disabled = true; btn.textContent = 'Mengirim...';
+    const selesai = () => { btn.disabled = false; btn.textContent = 'Kirim Permintaan'; };
+
+    uploadThen('pgFile', link => {
+      if (link === null) { selesai(); return; } // upload gagal (pesan sudah tampil)
+      let jenis = val('pgJenisSurat');
+      if (jenis === 'Lainnya' && val('pgJenisLainnya').trim()) jenis = val('pgJenisLainnya').trim();
+      api('addPermintaanSurat', {
+        jenisSurat: jenis, namaPemohon: val('pgNama').trim(), keperluan: val('pgKeperluan').trim(),
+        noWa: val('pgNoWa').trim(), linkFile: link
+      }).then(() => {
+        e.target.reset(); sembunyi('pgJenisLainnyaRow');
+        tampil('sukses'); window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => sembunyi('sukses'), 8000);
+      }).catch(err => tampil('galat', 'Gagal mengirim permintaan: ' + err.message)).finally(selesai);
+    });
+    return false;
+  }
+
+  // Judul, nama sekolah, logo & footer dari server
+  function applyInfo(info) {
+    info = info || {};
+    const school = info.schoolName || CONFIG.SCHOOL_NAME;
+    document.querySelectorAll('.js-app-title').forEach(el => el.textContent = info.appTitle || CONFIG.APP_TITLE);
+    document.querySelectorAll('.js-school-name').forEach(el => el.textContent = school);
+    document.querySelectorAll('.js-footer').forEach(el => el.textContent = info.footerText || ('© ' + new Date().getFullYear() + ' - ' + school));
+    if (info.logoUrl) { const img = document.getElementById('logoImg'); img.src = info.logoUrl; img.style.display = ''; }
+  }
+  applyInfo({});
+  api('getPublicInfo').then(applyInfo).catch(err => console.warn('getPublicInfo gagal:', err.message));
+  </script>
+</body>
+</html>
