@@ -460,11 +460,11 @@
 
 
   /* ===== BUKU INDUK PEGAWAI: foto, detail, daftar berkas ===== */
-  .pg-foto { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--hijau-muda); border: 1.5px solid var(--border); display: block; }
-  .pg-foto-ph { width: 44px; height: 44px; border-radius: 50%; background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; border: 1.5px solid var(--border); }
-  .pg-foto-lg, .pg-foto-lg-ph { width: 96px; height: 96px; border-radius: 16px; flex-shrink: 0; }
+  .pg-foto { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; background: var(--hijau-muda); border: 1.5px solid var(--border); display: block; }
+  .pg-foto-ph { width: 72px; height: 72px; border-radius: 14px; background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; border: 1.5px solid var(--border); }
+  .pg-foto-lg, .pg-foto-lg-ph { width: 140px; height: 140px; border-radius: 16px; flex-shrink: 0; }
   .pg-foto-lg { object-fit: cover; border: 1.5px solid var(--border); background: var(--hijau-muda); }
-  .pg-foto-lg-ph { background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 34px; border: 1.5px solid var(--border); }
+  .pg-foto-lg-ph { background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 46px; border: 1.5px solid var(--border); }
   .pg-det-head { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
   .pg-det-head h3 { margin: 0 0 4px; }
   .pg-det-head p { margin: 0; color: var(--teks-lembut); font-size: 14px; }
@@ -869,13 +869,21 @@
         <h2>Buku Induk Pegawai</h2>
         <button class="btn-primary" onclick="bukaFormPegawai()">+ Tambah Pegawai</button>
       </div>
+      <div class="filter-meta" style="margin-top:0">
+        <div class="chips" id="bpChips">
+          <button type="button" class="chip on" data-st="semua" onclick="setFilterPegawai('semua')">Semua</button>
+          <button type="button" class="chip" data-st="aktif" onclick="setFilterPegawai('aktif')">Aktif</button>
+          <button type="button" class="chip" data-st="nonaktif" onclick="setFilterPegawai('nonaktif')">Tidak Aktif</button>
+        </div>
+        <span class="meta-text" id="bpJumlah"></span>
+      </div>
       <div class="form-row" style="max-width:360px">
         <input type="search" id="bpCari" placeholder="Cari nama / NIP / jabatan..." oninput="renderPegawai()">
       </div>
       <div class="table-wrap">
       <table class="data-table">
         <thead><tr>
-          <th style="width:70px">Foto</th><th>Nama Lengkap</th><th>Jabatan</th>
+          <th style="width:96px">Foto</th><th>Nama Lengkap</th><th>Jabatan</th>
           <th>Status Kepegawaian</th><th>Status</th><th>TMT</th><th>Aksi</th>
         </tr></thead>
         <tbody id="tblPegawai"></tbody>
@@ -1975,13 +1983,35 @@
     return '<span class="badge" style="background:' + (aktif ? 'var(--hijau)' : '#888') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>';
   }
 
+  let bpFilterStatus = 'semua'; // semua | aktif | nonaktif
+
+  function setFilterPegawai(st) {
+    bpFilterStatus = st;
+    document.querySelectorAll('#bpChips .chip').forEach(c => c.classList.toggle('on', c.dataset.st === st));
+    renderPegawai();
+  }
+
+  function tmtMs(p) {
+    const t = p['TMT Masuk'] ? new Date(p['TMT Masuk']).getTime() : NaN;
+    return isNaN(t) ? -Infinity : t; // tanpa TMT -> paling bawah
+  }
+
   function renderPegawai() {
     const q = val('bpCari').trim().toLowerCase();
     const tbody = document.getElementById('tblPegawai');
     const list = DB.pegawai.slice()
-      .sort((a, b) => String(a['Nama Lengkap']).localeCompare(String(b['Nama Lengkap']), 'id'))
+      .filter(p => {
+        const aktif = p['Status'] !== 'Nonaktif';
+        return bpFilterStatus === 'semua' || (bpFilterStatus === 'aktif' ? aktif : !aktif);
+      })
       .filter(p => !q || [p['Nama Lengkap'], p['NIP / NUPTK'], p['Jabatan']]
-        .some(v => String(v || '').toLowerCase().includes(q)));
+        .some(v => String(v || '').toLowerCase().includes(q)))
+      .sort((a, b) => {
+        const ta = tmtMs(a), tb = tmtMs(b);
+        if (ta !== tb) return ta === -Infinity ? 1 : tb === -Infinity ? -1 : tb - ta; // TMT terbaru di atas
+        return String(a['Nama Lengkap']).localeCompare(String(b['Nama Lengkap']), 'id');
+      });
+    document.getElementById('bpJumlah').textContent = list.length + ' pegawai';
     let html = '';
     list.forEach(p => {
       const id = esc(p['ID']);
@@ -1990,8 +2020,7 @@
         '<td>' + esc(p['Jabatan'] || '-') + '</td><td>' + esc(p['Status Kepegawaian'] || '-') + '</td>' +
         '<td>' + badgeStatus(p) + '</td><td>' + esc(p['TMT Masuk'] ? fmtDate(p['TMT Masuk']) : '-') + '</td>' +
         '<td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="detailPegawai(\'' + id + '\')">Detail</button> ' +
-        '<button class="btn-secondary btn-sm" onclick="bukaFormPegawai(\'' + id + '\')">Edit</button> ' +
-        '<button class="btn-danger" onclick="hapusPegawai(\'' + id + '\')">Hapus</button></td></tr>';
+        '<button class="btn-secondary btn-sm" onclick="bukaFormPegawai(\'' + id + '\')">Edit</button></td></tr>';
     });
     tbody.innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:#888">' +
       (q ? 'Tidak ada pegawai yang cocok.' : 'Belum ada data pegawai.') + '</td></tr>';
@@ -2131,11 +2160,6 @@
       return reloadData('pegawai');
     })().catch(err => { selesai(); alert('Gagal menyimpan: ' + err.message); });
     return false;
-  }
-
-  function hapusPegawai(id) {
-    if (!confirm('Hapus data pegawai ini?')) return;
-    api('deletePegawai', id).then(() => reloadData('pegawai')).catch(apiError);
   }
 
   // ============ PERMINTAAN SURAT (Portal Admin) ============
