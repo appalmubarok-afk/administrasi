@@ -458,6 +458,27 @@
   .more-item .ico { width: 19px; height: 19px; color: var(--hijau); }
   .more-item.danger .ico { color: #b02a2a; }
 
+
+  /* ===== BUKU INDUK PEGAWAI: foto, detail, daftar berkas ===== */
+  .pg-foto { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--hijau-muda); border: 1.5px solid var(--border); display: block; }
+  .pg-foto-ph { width: 44px; height: 44px; border-radius: 50%; background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; border: 1.5px solid var(--border); }
+  .pg-foto-lg, .pg-foto-lg-ph { width: 96px; height: 96px; border-radius: 16px; flex-shrink: 0; }
+  .pg-foto-lg { object-fit: cover; border: 1.5px solid var(--border); background: var(--hijau-muda); }
+  .pg-foto-lg-ph { background: var(--hijau-muda); color: var(--hijau-tua); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 34px; border: 1.5px solid var(--border); }
+  .pg-det-head { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+  .pg-det-head h3 { margin: 0 0 4px; }
+  .pg-det-head p { margin: 0; color: var(--teks-lembut); font-size: 14px; }
+  .pg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-bottom: 16px; }
+  .pg-grid .full { grid-column: 1 / -1; }
+  .pg-grid dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--teks-lembut); margin: 0 0 2px; }
+  .pg-grid dd { margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .pg-berkas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pg-berkas li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fafcfb; font-size: 13px; }
+  .pg-berkas li .nm { flex: 1; overflow-wrap: anywhere; }
+  .pg-berkas .rm { border: none; background: transparent; color: #b02a2a; font-size: 16px; cursor: pointer; padding: 2px 6px; }
+  .pg-foto-prev { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--border); margin-top: 6px; }
+  @media (max-width: 560px) { .pg-grid { grid-template-columns: 1fr; } }
+
   /* ===== RESPONSIF ===== */
   @media (max-width: 860px) {
     .sidebar { display: none; }
@@ -854,8 +875,8 @@
       <div class="table-wrap">
       <table class="data-table">
         <thead><tr>
-          <th>Nama Lengkap</th><th>NIP / NUPTK</th><th>Tempat, Tgl Lahir</th><th>Jabatan</th>
-          <th>Status Kepegawaian</th><th>No HP</th><th>Status</th><th>Berkas</th><th>Aksi</th>
+          <th style="width:70px">Foto</th><th>Nama Lengkap</th><th>Jabatan</th>
+          <th>Status Kepegawaian</th><th>Status</th><th>TMT</th><th>Aksi</th>
         </tr></thead>
         <tbody id="tblPegawai"></tbody>
       </table>
@@ -1030,12 +1051,20 @@
     </div>
   </div>
 
+  <div id="modalDetailPegawai" class="modal">
+    <div class="modal-box modal-wide">
+      <div id="pgDetailBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('modalDetailPegawai')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalPegawai" class="modal">
     <div class="modal-box modal-wide">
       <h3 id="bpJudul">Tambah Pegawai</h3>
       <form id="formPegawai" onsubmit="return submitPegawai(event)">
         <input type="hidden" id="bpId">
-        <input type="hidden" id="bpLinkLama">
         <div class="form-row"><label>Nama Lengkap</label><input type="text" id="bpNama" required></div>
         <div class="form-row"><label>NIP / NUPTK</label><input type="text" id="bpNip" inputmode="numeric"></div>
         <div class="form-row"><label>Tempat Lahir</label><input type="text" id="bpTempat"></div>
@@ -1049,7 +1078,14 @@
         <div class="form-row"><label>Alamat</label><textarea id="bpAlamat" rows="2"></textarea></div>
         <div class="form-row"><label>No HP / WA</label><input type="tel" id="bpHp" placeholder="08xxxxxxxxxx"></div>
         <div class="form-row"><label>Status</label><select id="bpStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
-        <div class="form-row"><label>Upload Berkas (opsional)</label><input type="file" id="bpFile"><span class="form-hint" id="bpFileHint"></span></div>
+        <div class="form-row"><label>Status Dapodik</label><select id="bpDapodik"><option value="">-- Pilih --</option><option>Terdaftar di Dapodik</option><option>Belum Terdaftar</option><option>Dalam Proses</option></select></div>
+        <div class="form-row"><label>Status Sertifikasi</label><select id="bpSertifikasi"><option value="">-- Pilih --</option><option>Sudah Bersertifikat</option><option>Belum Bersertifikat</option><option>Sedang Proses (PPG)</option></select></div>
+        <div class="form-row"><label>Foto (opsional)</label><input type="file" id="bpFoto" accept="image/*" onchange="previewFotoBaru()"><img id="bpFotoPrev" class="pg-foto-prev hidden" alt="Foto"><span class="form-hint" id="bpFotoHint"></span></div>
+        <div class="form-row"><label>Berkas (PDF / gambar, boleh lebih dari satu)</label>
+          <input type="file" id="bpFile" multiple accept="application/pdf,image/*">
+          <span class="form-hint">Berkas baru akan ditambahkan ke daftar berkas yang sudah ada.</span>
+          <ul class="pg-berkas" id="bpBerkasList" style="margin-top:6px"></ul>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" onclick="closeModal('modalPegawai')">Batal</button>
           <button type="submit" class="btn-primary" id="btnSimpanPegawai">Simpan</button>
@@ -1911,6 +1947,34 @@
   }
 
   // ============ BUKU INDUK PEGAWAI ============
+  // Kolom "Link File" kini berisi JSON array berkas [{n:'nama',u:'url'}].
+  // Data lama (satu URL biasa) tetap terbaca.
+  function parseBerkas(v) {
+    v = String(v || '').trim();
+    if (!v) return [];
+    if (v.charAt(0) === '[') {
+      try { return JSON.parse(v).filter(b => b && b.u); } catch (e) { return []; }
+    }
+    return /^https?:\/\//i.test(v) ? [{ n: 'Berkas', u: v }] : [];
+  }
+
+  function inisial(nama) {
+    return String(nama || '?').trim().split(/\s+/).slice(0, 2).map(s => s.charAt(0).toUpperCase()).join('') || '?';
+  }
+
+  function fotoHtml(p, besar) {
+    const url = p['Foto'];
+    const ph = '<div class="' + (besar ? 'pg-foto-lg-ph' : 'pg-foto-ph') + '">' + esc(inisial(p['Nama Lengkap'])) + '</div>';
+    if (!url) return ph;
+    return '<img class="' + (besar ? 'pg-foto-lg' : 'pg-foto') + '" src="' + esc(url) + '" alt="Foto" loading="lazy" ' +
+      'onerror="this.outerHTML=this.dataset.ph" data-ph="' + esc(ph) + '">';
+  }
+
+  function badgeStatus(p) {
+    const aktif = p['Status'] !== 'Nonaktif';
+    return '<span class="badge" style="background:' + (aktif ? 'var(--hijau)' : '#888') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>';
+  }
+
   function renderPegawai() {
     const q = val('bpCari').trim().toLowerCase();
     const tbody = document.getElementById('tblPegawai');
@@ -1918,20 +1982,43 @@
       .sort((a, b) => String(a['Nama Lengkap']).localeCompare(String(b['Nama Lengkap']), 'id'))
       .filter(p => !q || [p['Nama Lengkap'], p['NIP / NUPTK'], p['Jabatan']]
         .some(v => String(v || '').toLowerCase().includes(q)));
-    tbody.innerHTML = '';
+    let html = '';
     list.forEach(p => {
-      const ttl = [p['Tempat Lahir'], p['Tanggal Lahir'] ? fmtDate(p['Tanggal Lahir']) : ''].filter(Boolean).join(', ');
-      const aktif = p['Status'] !== 'Nonaktif';
-      tbody.innerHTML +=
-        '<tr><td>' + esc(p['Nama Lengkap']) + '</td><td>' + esc(p['NIP / NUPTK']) + '</td><td>' + esc(ttl || '-') +
-        '</td><td>' + esc(p['Jabatan']) + '</td><td>' + esc(p['Status Kepegawaian']) + '</td><td>' + esc(p['No HP']) +
-        '</td><td><span class="badge" style="background:' + (aktif ? 'var(--hijau)' : '#888') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span></td>' +
-        '<td>' + fileCell(p['Link File']) + '</td>' +
-        '<td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="bukaFormPegawai(\'' + esc(p['ID']) + '\')">Edit</button> ' +
-        '<button class="btn-danger" onclick="hapusPegawai(\'' + esc(p['ID']) + '\')">Hapus</button></td></tr>';
+      const id = esc(p['ID']);
+      html +=
+        '<tr><td>' + fotoHtml(p, false) + '</td><td>' + esc(p['Nama Lengkap']) + '</td>' +
+        '<td>' + esc(p['Jabatan'] || '-') + '</td><td>' + esc(p['Status Kepegawaian'] || '-') + '</td>' +
+        '<td>' + badgeStatus(p) + '</td><td>' + esc(p['TMT Masuk'] ? fmtDate(p['TMT Masuk']) : '-') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="detailPegawai(\'' + id + '\')">Detail</button> ' +
+        '<button class="btn-secondary btn-sm" onclick="bukaFormPegawai(\'' + id + '\')">Edit</button> ' +
+        '<button class="btn-danger" onclick="hapusPegawai(\'' + id + '\')">Hapus</button></td></tr>';
     });
-    if (!list.length) tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#888">' +
+    tbody.innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:#888">' +
       (q ? 'Tidak ada pegawai yang cocok.' : 'Belum ada data pegawai.') + '</td></tr>';
+  }
+
+  function detailPegawai(id) {
+    const p = DB.pegawai.find(x => x['ID'] === id);
+    if (!p) return;
+    const ttl = [p['Tempat Lahir'], p['Tanggal Lahir'] ? fmtDateLong(p['Tanggal Lahir']) : ''].filter(Boolean).join(', ');
+    const f = (label, v, full) => '<div' + (full ? ' class="full"' : '') + '><dt>' + label + '</dt><dd>' + (esc(v) || '-') + '</dd></div>';
+    const berkas = parseBerkas(p['Link File']);
+    const daftar = berkas.length
+      ? '<ul class="pg-berkas">' + berkas.map(b =>
+          '<li><span class="nm">📄 ' + esc(b.n || 'Berkas') + '</span><a href="#" class="link-btn" data-file="' + esc(b.u) + '">Lihat</a></li>').join('') + '</ul>'
+      : '<p style="color:#888;margin:0">Belum ada berkas.</p>';
+    document.getElementById('pgDetailBody').innerHTML =
+      '<div class="pg-det-head">' + fotoHtml(p, true) + '<div><h3>' + esc(p['Nama Lengkap']) + '</h3><p>' +
+      esc(p['Jabatan'] || '-') + '</p><p style="margin-top:6px">' + badgeStatus(p) + '</p></div></div>' +
+      '<dl class="pg-grid">' +
+      f('NIP / NUPTK', p['NIP / NUPTK']) + f('Status Kepegawaian', p['Status Kepegawaian']) +
+      f('Tempat, Tanggal Lahir', ttl) + f('Jenis Kelamin', p['Jenis Kelamin']) +
+      f('Agama', p['Agama']) + f('Pendidikan Terakhir', p['Pendidikan Terakhir']) +
+      f('TMT Masuk', p['TMT Masuk'] ? fmtDateLong(p['TMT Masuk']) : '') + f('No HP / WA', p['No HP']) +
+      f('Status Dapodik', p['Status Dapodik']) + f('Status Sertifikasi', p['Status Sertifikasi']) +
+      f('Alamat', p['Alamat'], true) + '</dl>' +
+      '<h4 style="margin:0 0 8px;color:var(--hijau-tua)">Berkas (' + berkas.length + ')</h4>' + daftar;
+    openModal('modalDetailPegawai');
   }
 
   function toInputDate(d) {
@@ -1942,13 +2029,43 @@
     return dt.getFullYear() + '-' + m + '-' + day;
   }
 
+  // Status form: berkas lama yang masih dipertahankan & foto lama.
+  let bpBerkas = [];
+  let bpFotoLama = '';
+
+  function renderBerkasForm() {
+    const ul = document.getElementById('bpBerkasList');
+    ul.innerHTML = bpBerkas.map((b, i) =>
+      '<li><span class="nm">📄 ' + esc(b.n || 'Berkas') + '</span>' +
+      '<a href="#" class="link-btn" data-file="' + esc(b.u) + '">Lihat</a>' +
+      '<button type="button" class="rm" title="Hapus berkas ini" onclick="hapusBerkasForm(' + i + ')">✕</button></li>').join('');
+  }
+
+  function hapusBerkasForm(i) {
+    if (!confirm('Hapus berkas ini dari daftar? (Berlaku setelah klik Simpan)')) return;
+    bpBerkas.splice(i, 1);
+    renderBerkasForm();
+  }
+
+  function previewFotoBaru() {
+    const f = document.getElementById('bpFoto').files[0];
+    const img = document.getElementById('bpFotoPrev');
+    if (!f) { img.classList.toggle('hidden', !bpFotoLama); img.src = bpFotoLama || ''; return; }
+    img.src = URL.createObjectURL(f);
+    img.classList.remove('hidden');
+  }
+
   function bukaFormPegawai(id) {
     document.getElementById('formPegawai').reset();
     const p = id ? DB.pegawai.find(x => x['ID'] === id) : null;
     document.getElementById('bpJudul').textContent = p ? 'Edit Pegawai' : 'Tambah Pegawai';
     document.getElementById('bpId').value = p ? p['ID'] : '';
-    document.getElementById('bpLinkLama').value = p ? (p['Link File'] || '') : '';
-    document.getElementById('bpFileHint').textContent = (p && p['Link File']) ? 'Sudah ada berkas. Pilih file baru hanya jika ingin menggantinya.' : '';
+    bpBerkas = p ? parseBerkas(p['Link File']) : [];
+    bpFotoLama = p ? (p['Foto'] || '') : '';
+    const img = document.getElementById('bpFotoPrev');
+    img.src = bpFotoLama; img.classList.toggle('hidden', !bpFotoLama);
+    document.getElementById('bpFotoHint').textContent = bpFotoLama ? 'Pilih foto baru hanya jika ingin menggantinya.' : '';
+    renderBerkasForm();
     if (p) {
       document.getElementById('bpNama').value = p['Nama Lengkap'] || '';
       document.getElementById('bpNip').value = p['NIP / NUPTK'] || '';
@@ -1963,8 +2080,20 @@
       document.getElementById('bpAlamat').value = p['Alamat'] || '';
       document.getElementById('bpHp').value = p['No HP'] || '';
       document.getElementById('bpStatus').value = p['Status'] || 'Aktif';
+      document.getElementById('bpDapodik').value = p['Status Dapodik'] || '';
+      document.getElementById('bpSertifikasi').value = p['Status Sertifikasi'] || '';
     }
     openModal('modalPegawai');
+  }
+
+  // Upload satu file ke backend -> Promise<url>
+  function uploadSatuFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file ' + file.name));
+      reader.onload = () => api('uploadFile', reader.result.split(',')[1], file.name, file.type).then(resolve, reject);
+      reader.readAsDataURL(file);
+    });
   }
 
   function submitPegawai(e) {
@@ -1972,19 +2101,35 @@
     const btn = document.getElementById('btnSimpanPegawai');
     btn.disabled = true; btn.textContent = 'Menyimpan...';
     const selesai = () => { btn.disabled = false; btn.textContent = 'Simpan'; };
-    uploadFileThen('bpFile', linkFile => {
+
+    const foto = document.getElementById('bpFoto').files[0];
+    const files = Array.from(document.getElementById('bpFile').files);
+    const OK = /^(application\/pdf|image\/)/;
+    const salah = files.find(f => !OK.test(f.type));
+    if (salah) { selesai(); alert('Berkas "' + salah.name + '" tidak didukung. Hanya PDF atau gambar.'); return false; }
+
+    (async () => {
+      let fotoUrl = bpFotoLama;
+      if (foto) { btn.textContent = 'Mengupload foto...'; fotoUrl = await uploadSatuFile(foto); }
+      const berkas = bpBerkas.slice();
+      for (let i = 0; i < files.length; i++) {
+        btn.textContent = 'Mengupload berkas ' + (i + 1) + '/' + files.length + '...';
+        berkas.push({ n: files[i].name, u: await uploadSatuFile(files[i]) });
+      }
+      btn.textContent = 'Menyimpan...';
       const data = {
         nama: val('bpNama').trim(), nip: val('bpNip').trim(), tempatLahir: val('bpTempat'),
         tanggalLahir: val('bpTglLahir'), jenisKelamin: val('bpJk'), agama: val('bpAgama'),
         statusKepegawaian: val('bpStatusKep'), jabatan: val('bpJabatan'), pendidikan: val('bpPendidikan'),
         tmtMasuk: val('bpTmt'), alamat: val('bpAlamat'), noHp: val('bpHp').trim(), status: val('bpStatus'),
-        linkFile: linkFile || val('bpLinkLama')
+        statusDapodik: val('bpDapodik'), statusSertifikasi: val('bpSertifikasi'),
+        foto: fotoUrl, linkFile: berkas.length ? JSON.stringify(berkas) : ''
       };
       const id = val('bpId');
-      (id ? api('updatePegawai', id, data) : api('addPegawai', data))
-        .then(() => { selesai(); closeModal('modalPegawai'); return reloadData('pegawai'); })
-        .catch(err => { selesai(); alert('Gagal menyimpan: ' + err.message); });
-    });
+      await (id ? api('updatePegawai', id, data) : api('addPegawai', data));
+      selesai(); closeModal('modalPegawai');
+      return reloadData('pegawai');
+    })().catch(err => { selesai(); alert('Gagal menyimpan: ' + err.message); });
     return false;
   }
 
