@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- ===== JUDUL TAB & FAVICON (ubah di sini) ===== -->
-  <title>Aplikasi Tata Usaha</title>
+  <title>Aplikasi Administrasi</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,6 +39,40 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3, .app-title { font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; }
+
+
+  /* ===== HALAMAN AWAL: INFOGRAFIS + LOGIN ===== */
+  .lp { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 26px 36px; align-items: start;
+        grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "hero login" "stats login" "alur login" "modul login"; }
+  .lp-hero { grid-area: hero; color: #fff; }
+  .lp-hero h2 { color: #fff; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; margin: 0 0 12px; font-weight: 800; }
+  .lp-hero p { margin: 0 0 20px; color: rgba(255,255,255,.86); font-size: 15.5px; line-height: 1.6; max-width: 560px; }
+  .lp-cta { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(120deg, var(--emas), var(--emas-terang)); color: #3a2c00; font-weight: 700; font-size: 14.5px; padding: 12px 20px; border-radius: 11px; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); transition: transform .12s ease; }
+  .lp-cta:hover { transform: translateY(-2px); }
+  .lp-login { grid-area: login; position: sticky; top: 20px; }
+  .lp-card { background: rgba(255,255,255,.97); border-radius: 20px; padding: 26px 24px; box-shadow: var(--shadow-lg); }
+  .lp-card .login-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 50%; background: linear-gradient(120deg, var(--hijau-tua), var(--hijau)); display: flex; align-items: center; justify-content: center; font-size: 25px; box-shadow: 0 6px 16px rgba(11,61,44,.3); }
+  .lp-card h3 { margin: 0; text-align: center; color: var(--hijau-tua); }
+  .lp-card .form-hint { text-align: center; margin: 4px 0 16px; }
+  .lp-card .btn-primary { width: 100%; margin-top: 4px; }
+  .lp-stats { grid-area: stats; display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 14px; }
+  .lp-stat { background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 16px 14px; color: #fff; backdrop-filter: blur(4px); }
+  .lp-stat b { display: block; font: 800 30px 'Plus Jakarta Sans', sans-serif; color: var(--emas-terang); line-height: 1.1; }
+  .lp-stat span { font-size: 12.5px; color: rgba(255,255,255,.82); }
+  .lp-alur, .lp-modul { color: #fff; }
+  .lp-alur { grid-area: alur; } .lp-modul { grid-area: modul; }
+  .lp-alur h3, .lp-modul h3 { color: #fff; margin: 0 0 12px; font-size: 18px; }
+  .lp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; counter-reset: langkah; }
+  .lp-steps li { counter-increment: langkah; position: relative; background: rgba(255,255,255,.95); color: var(--teks); border-radius: 14px; padding: 16px 14px 14px 52px; font-size: 13.5px; line-height: 1.45; box-shadow: var(--shadow-sm); }
+  .lp-steps li::before { content: counter(langkah); position: absolute; left: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--hijau-tua); color: #fff; font: 800 14px/28px 'Plus Jakarta Sans', sans-serif; text-align: center; }
+  .lp-steps li b { display: block; color: var(--hijau-tua); margin-bottom: 2px; }
+  .lp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .lp-tile { display: flex; align-items: center; gap: 11px; background: rgba(255,255,255,.11); border: 1px solid rgba(255,255,255,.18); border-radius: 13px; padding: 13px 14px; font-size: 13.5px; font-weight: 600; }
+  .lp-tile .ico { color: var(--emas-terang); width: 22px; height: 22px; }
+  @media (max-width: 900px) {
+    .lp { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "login" "stats" "alur" "modul"; padding-top: 12px; }
+    .lp-login { position: static; }
+  }
 
   /* ===== HEADER ===== */
   .app-header {
@@ -464,13 +498,16 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
   </svg>
 
 
   <!-- =======================================================
-       HALAMAN LANDING / LOGIN (tampil pertama kali dibuka)
-       Berisi: tombol masuk Portal Admin + form publik
-       Permintaan Surat untuk siswa/pemohon.
+       HALAMAN AWAL (tampil pertama kali dibuka)
+       Berisi: infografis responsif + form login Portal Admin.
+       Form pengajuan surat ada di halaman terpisah: permintaan.html
   ======================================================== -->
   <div id="landingView">
    <div class="landing-bg">
@@ -479,75 +516,64 @@
         <img id="logoImgLanding" style="display:none" onerror="this.style.display='none'" alt="Logo Sekolah" class="app-logo">
       </div>
       <div class="header-right">
-        <h1 class="app-title js-app-title">Aplikasi Tata Usaha</h1>
+        <h1 class="app-title js-app-title">Aplikasi Administrasi</h1>
         <p class="school-name js-school-name">SMP Islam Terpadu Al Mubarok</p>
-      </div>
-      <div class="header-action">
-        <button type="button" class="btn-login-header" id="btnBukaLogin" onclick="openModal('loginBox')" aria-label="Masuk Portal Admin">
-          <span class="icon">🔐</span><span class="lbl">Masuk Portal Admin</span>
-        </button>
       </div>
     </header>
 
-    <div class="landing-content">
-      <div class="landing-hero">
-        <h2>Selamat Datang</h2>
-        <p>Gunakan halaman ini untuk mengajukan permintaan surat, atau masuk ke Portal Admin bagi petugas Tata Usaha.</p>
-      </div>
+    <div class="lp">
+      <section class="lp-hero">
+        <h2>Administrasi sekolah yang rapi dan terpadu</h2>
+        <p>Kelola persuratan, arsip, kepegawaian, dan data akademik dalam satu aplikasi. Siswa dan orang tua dapat mengajukan surat kapan saja tanpa perlu login.</p>
+        <a class="lp-cta" href="permintaan.html">📝 Ajukan Permintaan Surat</a>
+      </section>
 
-      <div class="divider">FORMULIR PERMINTAAN SURAT</div>
+      <aside class="lp-login">
+        <div class="lp-card">
+          <div class="login-icon">🔐</div>
+          <form id="formLogin" onsubmit="return submitLogin(event)">
+            <h3>Login Portal Admin</h3>
+            <p class="form-hint">Khusus petugas administrasi sekolah</p>
+            <div id="loginError" class="alert-error hidden"></div>
+            <div class="form-row"><label>Username</label><input type="text" id="loginUsername" required autocomplete="username" autocapitalize="none"></div>
+            <div class="form-row"><label>Password</label><input type="password" id="loginPassword" required autocomplete="current-password"></div>
+            <button type="submit" class="btn-primary" id="btnLogin">Masuk</button>
+          </form>
+        </div>
+      </aside>
 
-      <!-- FORM PUBLIK: PERMINTAAN SURAT -->
-      <div class="public-form-card">
-        <h2>📝 Ajukan Permintaan Surat</h2>
-        <p class="desc">Isi formulir berikut untuk mengajukan permintaan surat kepada Tata Usaha sekolah.</p>
-        <div id="pengajuanSuccess" class="alert-success hidden">Permintaan surat berhasil dikirim. Silakan tunggu konfirmasi dari Tata Usaha.</div>
-        <form id="formPengajuan" class="form-box public" onsubmit="return submitPengajuan(event)">
-          <div class="form-row">
-            <label>Jenis Surat</label>
-            <select id="pgJenisSurat" onchange="toggleJenisLainnya()" required>
-              <option value="" disabled selected>-- Pilih Jenis Surat --</option>
-              <option>Surat Keterangan Aktif Sekolah</option>
-              <option>Surat Keterangan Lulus</option>
-              <option>Surat Keterangan Pindah Sekolah</option>
-              <option>Surat Rekomendasi Beasiswa</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div class="form-row hidden" id="pgJenisLainnyaRow">
-            <label>Sebutkan Jenis Surat</label>
-            <input type="text" id="pgJenisLainnya" placeholder="Tuliskan jenis surat yang diajukan">
-          </div>
-          <div class="form-row"><label>Nama Lengkap Siswa / Pemohon</label><input type="text" id="pgNama" required></div>
-          <div class="form-row"><label>Keperluan / Alasan Pengajuan</label><textarea id="pgKeperluan" rows="3" required></textarea></div>
-          <div class="form-row"><label>Nomor WA Aktif</label><input type="tel" id="pgNoWa" placeholder="08xxxxxxxxxx" required></div>
-          <div class="form-row"><label>Upload Berkas Pendukung (opsional)</label><input type="file" id="pgFile"></div>
-          <button type="submit" class="btn-primary" id="btnKirimPengajuan">Kirim Permintaan</button>
-        </form>
-      </div>
+      <section class="lp-stats" aria-label="Ringkasan layanan">
+        <div class="lp-stat"><b id="lpPermintaan">–</b><span>Permintaan surat diterima</span></div>
+        <div class="lp-stat"><b id="lpSelesai">–</b><span>Permintaan selesai diproses</span></div>
+        <div class="lp-stat"><b id="lpMasuk">–</b><span>Surat masuk tercatat</span></div>
+        <div class="lp-stat"><b id="lpKeluar">–</b><span>Surat keluar tercatat</span></div>
+      </section>
+
+      <section class="lp-alur">
+        <h3>Alur Permintaan Surat</h3>
+        <ol class="lp-steps">
+          <li><b>Isi formulir</b>Pilih jenis surat, isi data diri, dan lampirkan berkas bila ada.</li>
+          <li><b>Diproses petugas</b>Tim administrasi memeriksa dan menyiapkan surat Anda.</li>
+          <li><b>Surat selesai</b>Petugas menghubungi Anda lewat nomor WhatsApp yang diisi.</li>
+        </ol>
+      </section>
+
+      <section class="lp-modul">
+        <h3>Layanan Aplikasi</h3>
+        <div class="lp-tiles">
+          <div class="lp-tile"><svg class="ico"><use href="#i-inbox"/></svg>Surat Masuk</div>
+          <div class="lp-tile"><svg class="ico"><use href="#i-send"/></svg>Surat Keluar</div>
+          <div class="lp-tile"><svg class="ico"><use href="#i-archive"/></svg>Arsip Digital</div>
+          <div class="lp-tile"><svg class="ico"><use href="#i-calendar"/></svg>Kalender Pendidikan</div>
+          <div class="lp-tile"><svg class="ico"><use href="#i-clock"/></svg>Jadwal Pelajaran</div>
+          <div class="lp-tile"><svg class="ico"><use href="#i-book"/></svg>Buku Induk Pegawai</div>
+        </div>
+      </section>
     </div>
 
-    <footer class="app-footer" style="background:transparent;border-top:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.75)">
+    <footer class="app-footer" style="background:transparent;border-top:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.75);position:relative;z-index:2">
       <span class="js-footer">© SMP Islam Terpadu Al Mubarok</span>
     </footer>
-   </div>
-
-   <!-- FORM LOGIN ADMIN sebagai KOTAK DIALOG (modal) -->
-   <div id="loginBox" class="modal">
-     <div class="modal-box">
-       <div class="login-icon">🔐</div>
-       <form id="formLogin" onsubmit="return submitLogin(event)">
-          <h3 style="margin-top:0;color:var(--hijau-tua)">Login Portal Admin</h3>
-          <p class="form-hint" style="text-align:center;margin-bottom:14px">Khusus petugas Tata Usaha sekolah</p>
-          <div id="loginError" class="alert-error hidden"></div>
-          <div class="form-row"><label>Username</label><input type="text" id="loginUsername" required autocomplete="username"></div>
-          <div class="form-row"><label>Password</label><input type="password" id="loginPassword" required autocomplete="current-password"></div>
-          <div class="modal-actions" style="justify-content:space-between">
-            <button type="button" class="btn-secondary" onclick="closeModal('loginBox')">Batal</button>
-            <button type="submit" class="btn-primary" id="btnLogin">Masuk</button>
-          </div>
-       </form>
-     </div>
    </div>
   </div>
 
@@ -563,7 +589,7 @@
     <div class="sb-brand">
       <img id="logoImg" class="sb-logo" style="display:none" onerror="this.style.display='none'" alt="Logo Sekolah">
       <div class="sb-brand-text">
-        <div class="sb-title js-app-title">Aplikasi Tata Usaha</div>
+        <div class="sb-title js-app-title">Aplikasi Administrasi</div>
         <div class="sb-school js-school-name">SMP Islam Terpadu Al Mubarok</div>
       </div>
     </div>
@@ -577,6 +603,10 @@
       <button class="side-btn" data-page="surat-keluar" title="Surat Keluar"><svg class="ico"><use href="#i-send"/></svg><span class="lbl">Surat Keluar</span><span class="cnt zero" id="cntKeluar">0</span></button>
       <button class="side-btn" data-page="arsip" title="Arsip"><svg class="ico"><use href="#i-archive"/></svg><span class="lbl">Arsip</span><span class="cnt zero" id="cntArsip">0</span></button>
       <button class="side-btn" data-page="permintaan-surat" title="Permintaan Surat"><svg class="ico"><use href="#i-filetext"/></svg><span class="lbl">Permintaan Surat</span><span class="cnt cnt-baru zero" id="cntPermintaan" title="Permintaan berstatus Baru">0</span></button>
+
+      <div class="sb-group">Akademik</div>
+      <button class="side-btn" data-page="kalender" title="Kalender Pendidikan"><svg class="ico"><use href="#i-calendar"/></svg><span class="lbl">Kalender Pendidikan</span></button>
+      <button class="side-btn" data-page="jadwal" title="Jadwal Pelajaran"><svg class="ico"><use href="#i-clock"/></svg><span class="lbl">Jadwal Pelajaran</span></button>
 
       <div class="sb-group">Kepegawaian</div>
       <button class="side-btn" data-page="buku-induk" title="Buku Induk Pegawai"><svg class="ico"><use href="#i-book"/></svg><span class="lbl">Buku Induk Pegawai</span></button>
@@ -800,7 +830,7 @@
       <div class="page-head">
         <h2>Permintaan Surat</h2>
       </div>
-      <p class="form-hint" style="margin-bottom:14px">Daftar berikut berisi permintaan surat yang diajukan siswa/pemohon lewat halaman depan (login). Ubah status untuk menandai proses, atau hapus setelah selesai ditindaklanjuti.</p>
+      <p class="form-hint" style="margin-bottom:14px">Daftar berikut berisi permintaan surat yang diajukan siswa/pemohon lewat halaman publik Permintaan Surat (permintaan.html). Ubah status untuk menandai proses, atau hapus setelah selesai ditindaklanjuti.</p>
       <div class="table-wrap">
       <table class="data-table">
         <thead><tr>
@@ -828,6 +858,43 @@
           <th>Status Kepegawaian</th><th>No HP</th><th>Status</th><th>Berkas</th><th>Aksi</th>
         </tr></thead>
         <tbody id="tblPegawai"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- KALENDER PENDIDIKAN -->
+    <section id="page-kalender" class="page">
+      <div class="page-head">
+        <div><h2>Kalender Pendidikan</h2><p class="page-sub">Atur hari libur, ujian, dan agenda penting sepanjang tahun ajaran.</p></div>
+        <div class="head-actions"><button type="button" class="btn-primary btn-ico" onclick="bukaFormKalender()"><svg class="ico"><use href="#i-plus"/></svg>Tambah Kegiatan</button></div>
+      </div>
+      <div class="filter-bar">
+        <div class="f-field f-grow"><label for="kdCari">Cari</label><div class="f-search"><svg class="ico"><use href="#i-search"/></svg><input type="search" id="kdCari" placeholder="Nama kegiatan atau keterangan…" oninput="renderKalender()"></div></div>
+        <div class="f-field"><label for="kdKat">Kategori</label><select id="kdKat" onchange="renderKalender()"></select></div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px">
+      <table class="data-table">
+        <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Kategori</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+        <tbody id="tblKalender"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- JADWAL PELAJARAN -->
+    <section id="page-jadwal" class="page">
+      <div class="page-head">
+        <div><h2>Jadwal Pelajaran</h2><p class="page-sub">Susun jadwal per hari dan kelas, lengkap dengan guru dan ruang.</p></div>
+        <div class="head-actions"><button type="button" class="btn-primary btn-ico" onclick="bukaFormJadwal()"><svg class="ico"><use href="#i-plus"/></svg>Tambah Jadwal</button></div>
+      </div>
+      <div class="filter-bar">
+        <div class="f-field f-grow"><label for="jdCari">Cari</label><div class="f-search"><svg class="ico"><use href="#i-search"/></svg><input type="search" id="jdCari" placeholder="Mata pelajaran, guru, atau ruang…" oninput="renderJadwal()"></div></div>
+        <div class="f-field"><label for="jdKelas">Kelas</label><select id="jdKelas" onchange="renderJadwal()"></select></div>
+        <div class="f-field"><label for="jdHari">Hari</label><select id="jdHari" onchange="renderJadwal()"></select></div>
+      </div>
+      <div class="table-wrap" style="margin-top:14px">
+      <table class="data-table">
+        <thead><tr><th>Hari</th><th>Jam Ke</th><th>Waktu</th><th>Kelas</th><th>Mata Pelajaran</th><th>Guru</th><th>Ruang</th><th>Aksi</th></tr></thead>
+        <tbody id="tblJadwal"></tbody>
       </table>
       </div>
     </section>
@@ -896,6 +963,8 @@
       <h3 style="margin-top:0;color:var(--hijau-tua)">Menu Lainnya</h3>
       <div class="more-list">
         <button class="more-item" onclick="showPage('permintaan-surat')"><svg class="ico"><use href="#i-filetext"/></svg>Permintaan Surat</button>
+        <button class="more-item" onclick="showPage('kalender')"><svg class="ico"><use href="#i-calendar"/></svg>Kalender Pendidikan</button>
+        <button class="more-item" onclick="showPage('jadwal')"><svg class="ico"><use href="#i-clock"/></svg>Jadwal Pelajaran</button>
         <button class="more-item" onclick="showPage('buku-induk')"><svg class="ico"><use href="#i-book"/></svg>Buku Induk Pegawai</button>
         <button class="more-item admin-only" onclick="showPage('pengguna')"><svg class="ico"><use href="#i-users"/></svg>Pengguna</button>
         <button class="more-item admin-only" onclick="showPage('setting')"><svg class="ico"><use href="#i-sliders"/></svg>Pengaturan</button>
@@ -989,6 +1058,47 @@
     </div>
   </div>
 
+  <!-- ===== DIALOG KALENDER PENDIDIKAN ===== -->
+  <div id="modalKalender" class="modal">
+    <div class="modal-box">
+      <h3 id="kfJudul">Tambah Kegiatan</h3>
+      <form id="formKalender" onsubmit="return submitKalender(event)">
+        <input type="hidden" id="kfId">
+        <div class="form-row"><label>Nama Kegiatan</label><input type="text" id="kfKegiatan" required></div>
+        <div class="form-row"><label>Tanggal Mulai</label><input type="date" id="kfMulai" required></div>
+        <div class="form-row"><label>Tanggal Selesai</label><input type="date" id="kfSelesai"><span class="form-hint">Kosongkan jika kegiatan hanya satu hari.</span></div>
+        <div class="form-row"><label>Kategori</label><select id="kfKategori"></select></div>
+        <div class="form-row"><label>Keterangan (opsional)</label><textarea id="kfKet" rows="2"></textarea></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('modalKalender')">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSimpanKalender">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DIALOG JADWAL PELAJARAN ===== -->
+  <div id="modalJadwal" class="modal">
+    <div class="modal-box">
+      <h3 id="jfJudul">Tambah Jadwal</h3>
+      <form id="formJadwal" onsubmit="return submitJadwal(event)">
+        <input type="hidden" id="jfId">
+        <div class="form-row"><label>Hari</label><select id="jfHari" required></select></div>
+        <div class="form-row"><label>Jam Ke</label><input type="number" id="jfJamKe" min="1" max="20" inputmode="numeric"></div>
+        <div class="form-row"><label>Jam Mulai</label><input type="time" id="jfMulai"></div>
+        <div class="form-row"><label>Jam Selesai</label><input type="time" id="jfSelesai"></div>
+        <div class="form-row"><label>Kelas</label><input type="text" id="jfKelas" required placeholder="mis. VII A"></div>
+        <div class="form-row"><label>Mata Pelajaran</label><input type="text" id="jfMapel" required></div>
+        <div class="form-row"><label>Guru</label><input type="text" id="jfGuru"></div>
+        <div class="form-row"><label>Ruang</label><input type="text" id="jfRuang"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('modalJadwal')">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSimpanJadwal">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ===== DIALOG LIHAT FILE (pratinjau di dalam halaman) ===== -->
   <div id="modalViewer" class="modal">
     <div class="modal-box modal-viewer">
@@ -1061,7 +1171,7 @@
   const CONFIG = {
     // URL Web App Apps Script (hasil Deploy, berakhiran /exec)
     API_URL: 'https://script.google.com/macros/s/AKfycbyLf2sInkRY6F1GiEeKSolskQQW_ZVQijKxm5FfbWIkI2fYcdqA3s-4glSeqEeecjHgkg/exec',
-    APP_TITLE: 'Aplikasi Tata Usaha',
+    APP_TITLE: 'Aplikasi Administrasi',
     SCHOOL_NAME: 'SMP Islam Terpadu Al Mubarok'
   };
 
@@ -1102,6 +1212,7 @@
   // Isi judul, nama sekolah, logo & footer dari server
   function applyPublicInfo(info) {
     info = info || {};
+    renderPublicStats(info.stats);
     const title = info.appTitle || CONFIG.APP_TITLE;
     const school = info.schoolName || CONFIG.SCHOOL_NAME;
     document.querySelectorAll('.js-app-title').forEach(el => el.textContent = title);
@@ -1116,8 +1227,17 @@
     }
   }
 
+  // Angka ringkas di infografis halaman awal
+  function renderPublicStats(st) {
+    if (!st) return;
+    [['lpPermintaan', 'permintaan'], ['lpSelesai', 'selesai'], ['lpMasuk', 'suratMasuk'], ['lpKeluar', 'suratKeluar']].forEach(p => {
+      const el = document.getElementById(p[0]);
+      if (el && st[p[1]] !== undefined) el.textContent = st[p[1]];
+    });
+  }
+
   // ============ DATA (dimuat sekali saat login, lalu dipakai dari memori) ============
-  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], users: [], settings: {} };
+  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], users: [], settings: {} };
 
   // Untuk memuat ulang satu kelompok data setelah tambah / ubah / hapus.
   const COLLECTIONS = {
@@ -1126,6 +1246,8 @@
     arsip:       { action: 'getArsip',           render: () => renderArsip() },
     pegawai:     { action: 'getPegawai',         render: () => renderPegawai() },
     permintaan:  { action: 'getPermintaanSurat', render: () => renderPermintaan() },
+    kalender:    { action: 'getKalender',        render: () => renderKalender() },
+    jadwal:      { action: 'getJadwal',          render: () => renderJadwal() },
     users:       { action: 'getUsers',           render: () => renderUsers() },
     settings:    { action: 'getSettings',        render: () => renderSettingForm() }
   };
@@ -1138,7 +1260,7 @@
 
   function renderAll() {
     renderDashboard(); renderSuratMasuk(); renderSuratKeluar(); renderArsip();
-    renderPermintaan(); renderPegawai(); renderSettingForm(); renderUsers();
+    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderSettingForm(); renderUsers();
   }
 
   function reloadData(key) {
@@ -1177,7 +1299,7 @@
 
   const PAGE_TITLES = {
     'dashboard': 'Dashboard', 'surat-masuk': 'Surat Masuk', 'surat-keluar': 'Surat Keluar', 'arsip': 'Arsip',
-    'permintaan-surat': 'Permintaan Surat', 'buku-induk': 'Buku Induk Pegawai', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
+    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
   };
 
   function toggleSidebar() { document.getElementById('shell').classList.toggle('collapsed'); }
@@ -1238,10 +1360,9 @@
         return api('getAllData').then(data => {
           applyAllData(data);
           applyUser();
-          closeModal('loginBox');
           document.getElementById('landingView').classList.add('hidden');
           document.getElementById('adminView').classList.remove('hidden');
-          document.getElementById('formLogin').reset();
+          document.getElementById('formLogin').reset(); resetPasswordToggles(document.getElementById('formLogin'));
           pageStack = ['dashboard'];
           showPage('dashboard');
         });
@@ -1266,47 +1387,6 @@
     document.getElementById('landingView').classList.remove('hidden');
     modalStack.slice().forEach(closeModal);
     pageStack = ['dashboard'];
-  }
-
-  // ============ FORM PUBLIK: PERMINTAAN SURAT ============
-  function toggleJenisLainnya() {
-    const isLain = val('pgJenisSurat') === 'Lainnya';
-    document.getElementById('pgJenisLainnyaRow').classList.toggle('hidden', !isLain);
-  }
-
-  function submitPengajuan(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnKirimPengajuan');
-    btn.disabled = true;
-    btn.textContent = 'Mengirim...';
-
-    uploadFileThen('pgFile', linkFile => {
-      let jenis = val('pgJenisSurat');
-      if (jenis === 'Lainnya' && val('pgJenisLainnya').trim()) jenis = val('pgJenisLainnya').trim();
-
-      const data = {
-        jenisSurat: jenis,
-        namaPemohon: val('pgNama'),
-        keperluan: val('pgKeperluan'),
-        noWa: val('pgNoWa'),
-        linkFile: linkFile
-      };
-      api('addPermintaanSurat', data)
-        .then(() => {
-          e.target.reset();
-          document.getElementById('pgJenisLainnyaRow').classList.add('hidden');
-          document.getElementById('pengajuanSuccess').classList.remove('hidden');
-          btn.disabled = false;
-          btn.textContent = 'Kirim Permintaan';
-          setTimeout(() => document.getElementById('pengajuanSuccess').classList.add('hidden'), 6000);
-        })
-        .catch(err => {
-          alert('Gagal mengirim permintaan: ' + err.message);
-          btn.disabled = false;
-          btn.textContent = 'Kirim Permintaan';
-        });
-    });
-    return false;
   }
 
   // ============ MODAL ============
@@ -1945,6 +2025,145 @@
     if (!confirm('Hapus permintaan surat ini?')) return;
     api('deletePermintaanSurat', id).then(() => reloadData('permintaan')).catch(apiError);
   }
+
+  // ============ AKADEMIK: KALENDER PENDIDIKAN ============
+  const KAT_WARNA = { 'Hari Libur': '#b02a2a', 'Ujian': '#2b6cb0', 'Kegiatan Belajar': '#157a4f', 'Kegiatan Sekolah': '#b8901c', 'Rapat': '#6b46c1', 'Lainnya': '#6b7280' };
+  const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+  // Tanggal teks "yyyy-mm-dd" dipakai apa adanya (tanpa konversi zona waktu).
+  function ymd(d) { const m = /^\d{4}-\d{2}-\d{2}/.exec(String(d || '')); return m ? m[0] : toInputDate(d); }
+  function opsi(arr, semua) { return (semua ? '<option value="">' + semua + '</option>' : '') + arr.map(v => '<option>' + esc(v) + '</option>').join(''); }
+
+  function renderKalender() {
+    const q = val('kdCari').trim().toLowerCase(), kat = val('kdKat');
+    const list = DB.kalender
+      .filter(k => (!kat || k['Kategori'] === kat) && (!q || [k['Kegiatan'], k['Keterangan']].some(v => String(v || '').toLowerCase().includes(q))))
+      .sort((a, b) => ymd(a['Tanggal Mulai']).localeCompare(ymd(b['Tanggal Mulai'])));
+    let html = '', bulan = '';
+    list.forEach(k => {
+      const mulai = ymd(k['Tanggal Mulai']), selesai = ymd(k['Tanggal Selesai']) || mulai;
+      if (mulai.slice(0, 7) !== bulan) {
+        bulan = mulai.slice(0, 7);
+        html += '<tr><td colspan="5" style="background:var(--hijau-muda);font-weight:700;color:var(--hijau-tua)">' +
+          esc(new Date(+bulan.slice(0, 4), +bulan.slice(5, 7) - 1, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })) + '</td></tr>';
+      }
+      const tgl = selesai === mulai ? fmtDateLong(mulai) : fmtDateLong(mulai) + ' – ' + fmtDateLong(selesai);
+      const id = esc(k['ID']);
+      html += '<tr><td class="c-date">' + tgl + '</td><td><b>' + esc(k['Kegiatan']) + '</b></td>' +
+        '<td><span class="badge" style="background:' + (KAT_WARNA[k['Kategori']] || '#6b7280') + '">' + esc(k['Kategori']) + '</span></td>' +
+        '<td>' + esc(k['Keterangan'] || '-') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="bukaFormKalender(\'' + id + '\')">Edit</button> ' +
+        '<button class="btn-danger" onclick="hapusKalender(\'' + id + '\')">Hapus</button></td></tr>';
+    });
+    document.getElementById('tblKalender').innerHTML = html ||
+      '<tr><td colspan="5" class="empty">' + (DB.kalender.length ? 'Tidak ada kegiatan yang cocok dengan filter.' : 'Belum ada kegiatan di kalender pendidikan.') + '</td></tr>';
+  }
+
+  function bukaFormKalender(id) {
+    document.getElementById('formKalender').reset();
+    const k = id ? DB.kalender.find(x => x['ID'] === id) : null;
+    document.getElementById('kfJudul').textContent = k ? 'Edit Kegiatan' : 'Tambah Kegiatan';
+    document.getElementById('kfId').value = k ? k['ID'] : '';
+    if (k) {
+      document.getElementById('kfKegiatan').value = k['Kegiatan'] || '';
+      document.getElementById('kfMulai').value = ymd(k['Tanggal Mulai']);
+      document.getElementById('kfSelesai').value = ymd(k['Tanggal Selesai']);
+      document.getElementById('kfKategori').value = k['Kategori'] || 'Lainnya';
+      document.getElementById('kfKet').value = k['Keterangan'] || '';
+    }
+    openModal('modalKalender');
+  }
+
+  function submitKalender(e) {
+    e.preventDefault();
+    const d = { kegiatan: val('kfKegiatan').trim(), mulai: val('kfMulai'), selesai: val('kfSelesai') || val('kfMulai'),
+                kategori: val('kfKategori'), keterangan: val('kfKet').trim() };
+    if (d.selesai < d.mulai) { alert('Tanggal selesai tidak boleh sebelum tanggal mulai.'); return false; }
+    const btn = document.getElementById('btnSimpanKalender'), id = val('kfId');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    (id ? api('updateKalender', id, d) : api('addKalender', d))
+      .then(() => { closeModal('modalKalender'); return reloadData('kalender'); })
+      .catch(apiError)
+      .finally(() => { btn.disabled = false; btn.textContent = 'Simpan'; });
+    return false;
+  }
+
+  function hapusKalender(id) {
+    if (!confirm('Hapus kegiatan ini dari kalender?')) return;
+    api('deleteKalender', id).then(() => reloadData('kalender')).catch(apiError);
+  }
+
+  // ============ AKADEMIK: JADWAL PELAJARAN ============
+  function renderJadwal() {
+    // Pilihan kelas diambil dari data yang ada (pilihan aktif dipertahankan).
+    const selK = document.getElementById('jdKelas'), cur = selK.value;
+    const kelas = Array.from(new Set(DB.jadwal.map(j => String(j['Kelas'] || '').trim()).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    selK.innerHTML = opsi(kelas, 'Semua kelas');
+    selK.value = kelas.indexOf(cur) >= 0 ? cur : '';
+
+    const q = val('jdCari').trim().toLowerCase(), kls = selK.value, hari = val('jdHari');
+    const list = DB.jadwal
+      .filter(j => (!kls || String(j['Kelas']).trim() === kls) && (!hari || j['Hari'] === hari) &&
+        (!q || [j['Mata Pelajaran'], j['Guru'], j['Ruang']].some(v => String(v || '').toLowerCase().includes(q))))
+      .sort((a, b) => (HARI_LIST.indexOf(a['Hari']) - HARI_LIST.indexOf(b['Hari'])) ||
+        String(a['Kelas']).localeCompare(String(b['Kelas']), 'id', { numeric: true }) ||
+        ((Number(a['Jam Ke']) || 99) - (Number(b['Jam Ke']) || 99)));
+    document.getElementById('tblJadwal').innerHTML = list.map(j => {
+      const id = esc(j['ID']);
+      const waktu = (j['Mulai'] || j['Selesai']) ? esc(j['Mulai'] || '') + ' – ' + esc(j['Selesai'] || '') : '-';
+      return '<tr><td>' + esc(j['Hari']) + '</td><td>' + esc(j['Jam Ke'] || '-') + '</td><td class="c-date">' + waktu +
+        '</td><td>' + esc(j['Kelas']) + '</td><td><b>' + esc(j['Mata Pelajaran']) + '</b></td><td>' + esc(j['Guru'] || '-') +
+        '</td><td>' + esc(j['Ruang'] || '-') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="bukaFormJadwal(\'' + id + '\')">Edit</button> ' +
+        '<button class="btn-danger" onclick="hapusJadwal(\'' + id + '\')">Hapus</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">' + (DB.jadwal.length ? 'Tidak ada jadwal yang cocok dengan filter.' : 'Belum ada jadwal pelajaran.') + '</td></tr>';
+  }
+
+  function bukaFormJadwal(id) {
+    document.getElementById('formJadwal').reset();
+    const j = id ? DB.jadwal.find(x => x['ID'] === id) : null;
+    document.getElementById('jfJudul').textContent = j ? 'Edit Jadwal' : 'Tambah Jadwal';
+    document.getElementById('jfId').value = j ? j['ID'] : '';
+    if (j) {
+      document.getElementById('jfHari').value = j['Hari'] || HARI_LIST[0];
+      document.getElementById('jfJamKe').value = j['Jam Ke'] || '';
+      document.getElementById('jfMulai').value = j['Mulai'] || '';
+      document.getElementById('jfSelesai').value = j['Selesai'] || '';
+      document.getElementById('jfKelas').value = j['Kelas'] || '';
+      document.getElementById('jfMapel').value = j['Mata Pelajaran'] || '';
+      document.getElementById('jfGuru').value = j['Guru'] || '';
+      document.getElementById('jfRuang').value = j['Ruang'] || '';
+    }
+    openModal('modalJadwal');
+  }
+
+  function submitJadwal(e) {
+    e.preventDefault();
+    const d = { hari: val('jfHari'), jamKe: val('jfJamKe'), mulai: val('jfMulai'), selesai: val('jfSelesai'),
+                kelas: val('jfKelas').trim(), mapel: val('jfMapel').trim(), guru: val('jfGuru').trim(), ruang: val('jfRuang').trim() };
+    const btn = document.getElementById('btnSimpanJadwal'), id = val('jfId');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    (id ? api('updateJadwal', id, d) : api('addJadwal', d))
+      .then(() => { closeModal('modalJadwal'); return reloadData('jadwal'); })
+      .catch(apiError)
+      .finally(() => { btn.disabled = false; btn.textContent = 'Simpan'; });
+    return false;
+  }
+
+  function hapusJadwal(id) {
+    if (!confirm('Hapus jadwal ini?')) return;
+    api('deleteJadwal', id).then(() => reloadData('jadwal')).catch(apiError);
+  }
+
+  // Isi pilihan (kategori, hari) sekali saat halaman dibuka.
+  (function initAkademik() {
+    const kat = Object.keys(KAT_WARNA);
+    document.getElementById('kdKat').innerHTML = opsi(kat, 'Semua kategori');
+    document.getElementById('kfKategori').innerHTML = opsi(kat);
+    document.getElementById('jdHari').innerHTML = opsi(HARI_LIST, 'Semua hari');
+    document.getElementById('jfHari').innerHTML = opsi(HARI_LIST);
+  })();
 
   // ============ SETTING (khusus Admin) ============
   function renderSettingForm() {
