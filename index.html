@@ -903,7 +903,7 @@
         <span class="meta-text" id="bpJumlah"></span>
       </div>
       <div class="form-row" style="max-width:360px">
-        <input type="search" id="bpCari" placeholder="Cari nama / NIP / jabatan..." oninput="renderPegawai()">
+        <input type="search" id="bpCari" placeholder="Cari nama / NIP / NIY / jabatan..." oninput="renderPegawai()">
       </div>
       <div class="table-wrap">
       <table class="data-table">
@@ -1101,6 +1101,7 @@
         <input type="hidden" id="bpId">
         <div class="form-row"><label>Nama Lengkap</label><input type="text" id="bpNama" required></div>
         <div class="form-row"><label>NIP / NUPTK</label><input type="text" id="bpNip" inputmode="numeric"></div>
+        <div class="form-row"><label>Nomor Induk Yayasan</label><input type="text" id="bpNiy"></div>
         <div class="form-row"><label>Tempat Lahir</label><input type="text" id="bpTempat"></div>
         <div class="form-row"><label>Tanggal Lahir</label><input type="date" id="bpTglLahir"></div>
         <div class="form-row"><label>Jenis Kelamin</label><select id="bpJk"><option value="">-- Pilih --</option><option>Laki-laki</option><option>Perempuan</option></select></div>
@@ -1108,6 +1109,7 @@
         <div class="form-row"><label>Status Kepegawaian</label><select id="bpStatusKep"><option value="">-- Pilih --</option><option>PNS</option><option>PPPK</option><option>GTY / Guru Tetap Yayasan</option><option>GTT / Guru Tidak Tetap</option><option>PTY / Pegawai Tetap Yayasan</option><option>Honorer</option></select></div>
         <div class="form-row"><label>Jabatan / Tugas</label><input type="text" id="bpJabatan" placeholder="mis. Guru Matematika, Kepala TU"></div>
         <div class="form-row"><label>Pendidikan Terakhir</label><select id="bpPendidikan"><option value="">-- Pilih --</option><option>SMA / SMK</option><option>D3</option><option>S1</option><option>S2</option><option>S3</option></select></div>
+        <div class="form-row"><label>Prodi</label><input type="text" id="bpProdi" placeholder="mis. Pendidikan Matematika"></div>
         <div class="form-row"><label>TMT Masuk (Tanggal Mulai Tugas)</label><input type="date" id="bpTmt"></div>
         <div class="form-row"><label>Alamat</label><textarea id="bpAlamat" rows="2"></textarea></div>
         <div class="form-row"><label>No HP / WA</label><input type="tel" id="bpHp" placeholder="08xxxxxxxxxx"></div>
@@ -2042,7 +2044,7 @@
         const aktif = p['Status'] !== 'Nonaktif';
         return bpFilterStatus === 'semua' || (bpFilterStatus === 'aktif' ? aktif : !aktif);
       })
-      .filter(p => !q || [p['Nama Lengkap'], p['NIP / NUPTK'], p['Jabatan']]
+      .filter(p => !q || [p['Nama Lengkap'], p['NIP / NUPTK'], p['Nomor Induk Yayasan'], p['Jabatan']]
         .some(v => String(v || '').toLowerCase().includes(q)))
       .sort((a, b) => {
         const ta = tmtMs(a), tb = tmtMs(b);
@@ -2078,9 +2080,9 @@
       '<div class="pg-det-head">' + fotoHtml(p, true) + '<div><h3>' + esc(p['Nama Lengkap']) + '</h3><p>' +
       esc(p['Jabatan'] || '-') + '</p><p style="margin-top:6px">' + badgeStatus(p) + '</p></div></div>' +
       '<dl class="pg-grid">' +
-      f('NIP / NUPTK', p['NIP / NUPTK']) + f('Status Kepegawaian', p['Status Kepegawaian']) +
+      f('NIP / NUPTK', p['NIP / NUPTK']) + f('Nomor Induk Yayasan', p['Nomor Induk Yayasan']) + f('Status Kepegawaian', p['Status Kepegawaian']) +
       f('Tempat, Tanggal Lahir', ttl) + f('Jenis Kelamin', p['Jenis Kelamin']) +
-      f('Agama', p['Agama']) + f('Pendidikan Terakhir', p['Pendidikan Terakhir']) +
+      f('Agama', p['Agama']) + f('Pendidikan Terakhir', p['Pendidikan Terakhir']) + f('Prodi', p['Prodi']) +
       f('TMT Masuk', p['TMT Masuk'] ? fmtDateLong(p['TMT Masuk']) : '') + f('No HP / WA', p['No HP']) +
       f('Status Dapodik', p['Status Dapodik']) + f('Status Sertifikasi', p['Status Sertifikasi']) +
       f('Alamat', p['Alamat'], true) + '</dl>' +
@@ -2143,6 +2145,8 @@
       document.getElementById('bpStatusKep').value = p['Status Kepegawaian'] || '';
       document.getElementById('bpJabatan').value = p['Jabatan'] || '';
       document.getElementById('bpPendidikan').value = p['Pendidikan Terakhir'] || '';
+      document.getElementById('bpProdi').value = p['Prodi'] || '';
+      document.getElementById('bpNiy').value = p['Nomor Induk Yayasan'] || '';
       document.getElementById('bpTmt').value = toInputDate(p['TMT Masuk']);
       document.getElementById('bpAlamat').value = p['Alamat'] || '';
       document.getElementById('bpHp').value = p['No HP'] || '';
@@ -2187,7 +2191,7 @@
       const data = {
         nama: val('bpNama').trim(), nip: val('bpNip').trim(), tempatLahir: val('bpTempat'),
         tanggalLahir: val('bpTglLahir'), jenisKelamin: val('bpJk'), agama: val('bpAgama'),
-        statusKepegawaian: val('bpStatusKep'), jabatan: val('bpJabatan'), pendidikan: val('bpPendidikan'),
+        statusKepegawaian: val('bpStatusKep'), jabatan: val('bpJabatan'), pendidikan: val('bpPendidikan'), prodi: val('bpProdi').trim(), niy: val('bpNiy').trim(),
         tmtMasuk: val('bpTmt'), alamat: val('bpAlamat'), noHp: val('bpHp').trim(), status: val('bpStatus'),
         statusDapodik: val('bpDapodik'), statusSertifikasi: val('bpSertifikasi'),
         foto: fotoUrl, linkFile: berkas.length ? JSON.stringify(berkas) : ''
