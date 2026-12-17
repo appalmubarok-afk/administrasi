@@ -892,7 +892,7 @@
     <section id="page-buku-induk" class="page">
       <div class="page-head">
         <h2>Buku Induk Pegawai</h2>
-        <button class="btn-primary" onclick="bukaFormPegawai()">+ Tambah Pegawai</button>
+        <div><button class="btn-secondary" onclick="bukaImpor()">Impor Excel</button> <button class="btn-primary" onclick="bukaFormPegawai()">+ Tambah Pegawai</button></div>
       </div>
       <div class="filter-meta" style="margin-top:0">
         <div class="chips" id="bpChips">
@@ -1237,6 +1237,16 @@
       </form>
     </div>
   </div>
+
+  <div id="modalImpor" class="modal"><div class="modal-box modal-wide">
+    <h3>Impor Data Pegawai</h3>
+    <p>Unduh template, isi sheet "Pegawai", lalu pilih file tersebut.</p>
+    <p><button class="btn-secondary" onclick="imporTemplate()">Download Template Excel</button></p>
+    <div class="form-row"><label for="imFile">File Excel (.xlsx)</label><input type="file" id="imFile" accept=".xlsx,.xls" onchange="imporBaca()"></div>
+    <p><label><input type="checkbox" id="imPerbarui"> Perbarui pegawai yang sudah ada (NIY, NIP, atau nama sama)</label></p>
+    <p id="imInfo" class="page-sub" style="white-space:pre-line"></p>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modalImpor')">Tutup</button><button class="btn-primary" id="imKirim" onclick="imporKirim()" disabled>Impor</button></div>
+  </div></div>
 
   <div id="modalPtSetting" class="modal"><div class="modal-box modal-wide">
     <h3>Setting Pembagian Tugas</h3>
@@ -2640,6 +2650,124 @@
       wali: Number(val('ptsWali')) || 0, min: Number(val('ptsMin')) || 0, max: Number(val('ptsMax')) || 0 };
     if (!cfg.kelas.length || !cfg.mapel.length) return alert('Daftar kelas dan mata pelajaran wajib diisi.');
     api('saveTugasConfig', JSON.stringify(cfg)).then(() => reloadData('settings')).then(() => closeModal('modalPtSetting')).catch(apiError);
+  }
+
+  // ============ IMPOR PEGAWAI (Excel) ============
+  // [judul kolom, nama field, pilihan / petunjuk]
+  const IM_KOLOM = [
+    ['NIP / NUPTK','nip','Teks'], ['Nomor Induk Yayasan','niy','Teks'], ['Nama Lengkap','nama','Wajib diisi'],
+    ['Tempat Lahir','tempatLahir',''], ['Tanggal Lahir','tanggalLahir','Format 31/12/1990'],
+    ['Jenis Kelamin','jenisKelamin',['Laki-laki','Perempuan']], ['Agama','agama',['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu']],
+    ['Status Kepegawaian','statusKepegawaian',['PNS','PPPK','GTY / Guru Tetap Yayasan','GTT / Guru Tidak Tetap','PTY / Pegawai Tetap Yayasan','Honorer']],
+    ['Jabatan','jabatan','mis. Guru Matematika'], ['Pendidikan Terakhir','pendidikan',['SMA / SMK','D3','S1','S2','S3']], ['Prodi','prodi',''],
+    ['TMT Masuk','tmtMasuk','Format 31/12/2020'], ['Alamat','alamat',''], ['No HP','noHp','Teks'], ['Status','status',['Aktif','Nonaktif']],
+    ['Status Dapodik','statusDapodik',['Terdaftar di Dapodik','Belum Terdaftar','Dalam Proses']],
+    ['Status Sertifikasi','statusSertifikasi',['Sudah Bersertifikat','Belum Bersertifikat','Sedang Proses (PPG)']]
+  ];
+  let imData = [];
+
+  // Pustaka Excel dimuat hanya saat dibutuhkan.
+  function muatXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise((ok, gagal) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      s.onload = ok;
+      s.onerror = () => { s.remove(); gagal(new Error('Pustaka Excel gagal dimuat. Periksa koneksi internet.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function bukaImpor() {
+    imData = [];
+    document.getElementById('imFile').value = '';
+    document.getElementById('imPerbarui').checked = false;
+    document.getElementById('imInfo').textContent = '';
+    document.getElementById('imKirim').disabled = true;
+    openModal('modalImpor');
+  }
+
+  function imporTemplate() {
+    muatXlsx().then(() => {
+      const ws = XLSX.utils.aoa_to_sheet([IM_KOLOM.map(k => k[0])]);
+      // Format teks agar angka nol di depan dan NIP panjang tidak berubah.
+      for (let r = 1; r <= 200; r++) IM_KOLOM.forEach((k, c) => { ws[XLSX.utils.encode_cell({ r: r, c: c })] = { t: 's', v: '', z: '@' }; });
+      ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 200, c: IM_KOLOM.length - 1 } });
+      ws['!cols'] = IM_KOLOM.map(() => ({ wch: 22 }));
+      const petunjuk = XLSX.utils.aoa_to_sheet([['Kolom', 'Petunjuk / pilihan isian']].concat(IM_KOLOM.map(k => [k[0], Array.isArray(k[2]) ? k[2].join(' ; ') : k[2]])));
+      petunjuk['!cols'] = [{ wch: 24 }, { wch: 100 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Pegawai');
+      XLSX.utils.book_append_sheet(wb, petunjuk, 'Petunjuk');
+      XLSX.writeFile(wb, 'Template_Pegawai.xlsx');
+    }).catch(apiError);
+  }
+
+  function imTanggal(v) {
+    const pad = n => String(n).padStart(2, '0');
+    if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); return d ? d.y + '-' + pad(d.m) + '-' + pad(d.d) : null; }
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v), y, b, h;
+    if (m) { y = +m[1]; b = +m[2]; h = +m[3]; }
+    else if ((m = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/.exec(v))) { h = +m[1]; b = +m[2]; y = +m[3]; }
+    else return null;
+    const t = new Date(y, b - 1, h);
+    return t.getMonth() === b - 1 && t.getDate() === h ? y + '-' + pad(b) + '-' + pad(h) : null;
+  }
+
+  function imporBaca() {
+    const f = document.getElementById('imFile').files[0], info = document.getElementById('imInfo'), btn = document.getElementById('imKirim');
+    imData = []; btn.disabled = true; info.textContent = '';
+    if (!f) return;
+    info.textContent = 'Membaca file...';
+    muatXlsx().then(() => f.arrayBuffer()).then(buf => {
+      const wb = XLSX.read(buf), ws = wb.Sheets['Pegawai'] || wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
+      const judul = (rows[0] || []).map(x => String(x).trim().toLowerCase());
+      if (!judul.includes('nama lengkap')) throw new Error('Kolom "Nama Lengkap" tidak ditemukan. Gunakan template.');
+      const salah = [];
+      rows.slice(1).forEach((r, i) => {
+        if (!r.some(x => String(x).trim())) return;
+        const d = {}, no = 'Baris ' + (i + 2) + ': ';
+        IM_KOLOM.forEach(k => {
+          const c = judul.indexOf(k[0].toLowerCase());
+          let v = c < 0 ? '' : r[c];
+          if (typeof v === 'string') v = v.trim();
+          if (v === '') { d[k[1]] = ''; return; }
+          if (k[1] === 'tanggalLahir' || k[1] === 'tmtMasuk') {
+            const t = imTanggal(v);
+            if (!t) salah.push(no + k[0] + ' tidak dikenali.');
+            v = t || '';
+          } else if (Array.isArray(k[2])) {
+            const cocok = k[2].find(o => o.toLowerCase() === String(v).toLowerCase());
+            if (!cocok) salah.push(no + k[0] + ' "' + v + '" tidak ada di pilihan.');
+            v = cocok || '';
+          } else if (typeof v === 'number' && !Number.isSafeInteger(v)) {
+            salah.push(no + k[0] + ' harus berformat Teks agar digitnya tidak berubah.');
+          }
+          d[k[1]] = String(v);
+        });
+        if (!d.nama) salah.push(no + 'Nama Lengkap kosong.');
+        imData.push(d);
+      });
+      if (salah.length) {
+        info.textContent = 'Perbaiki dulu:\n' + salah.slice(0, 10).join('\n') + (salah.length > 10 ? '\n... dan ' + (salah.length - 10) + ' lainnya' : '');
+        return;
+      }
+      info.textContent = imData.length ? imData.length + ' data siap diimpor.' : 'Belum ada data di file.';
+      btn.disabled = !imData.length;
+    }).catch(err => { info.textContent = err.message; });
+  }
+
+  function imporKirim() {
+    const btn = document.getElementById('imKirim'), info = document.getElementById('imInfo');
+    btn.disabled = true; info.textContent = 'Mengimpor...';
+    api('importPegawai', imData, document.getElementById('imPerbarui').checked)
+      .then(h => {
+        info.textContent = 'Selesai. Ditambah ' + h.ditambah + ', diperbarui ' + h.diperbarui + ', dilewati ' + h.dilewati + '.';
+        imData = [];
+        return reloadData('pegawai');
+      })
+      .catch(err => { info.textContent = 'Gagal: ' + err.message; btn.disabled = false; });
   }
 
   // ============ UTIL ============
