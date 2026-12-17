@@ -633,6 +633,9 @@
       <button class="side-btn" data-page="kalender" title="Kalender Pendidikan"><svg class="ico"><use href="#i-calendar"/></svg><span class="lbl">Kalender Pendidikan</span></button>
       <button class="side-btn" data-page="jadwal" title="Jadwal Pelajaran"><svg class="ico"><use href="#i-clock"/></svg><span class="lbl">Jadwal Pelajaran</span></button>
 
+      <div class="sb-group">Kesiswaan</div>
+      <button class="side-btn" data-page="arsip-rapor" title="Arsip E-Rapor"><svg class="ico"><use href="#i-archive"/></svg><span class="lbl">Arsip E-Rapor</span></button>
+      <button class="side-btn" data-page="arsip-dkn" title="Arsip DKN"><svg class="ico"><use href="#i-archive"/></svg><span class="lbl">Arsip DKN</span></button>
       <div class="sb-group">Kepegawaian</div>
       <button class="side-btn" data-page="buku-induk" title="Buku Induk Pegawai"><svg class="ico"><use href="#i-book"/></svg><span class="lbl">Buku Induk Pegawai</span></button>
       <button class="side-btn" data-page="tugas" title="Pembagian Tugas"><svg class="ico"><use href="#i-filetext"/></svg><span class="lbl">Pembagian Tugas</span></button>
@@ -869,6 +872,14 @@
     </section>
 
     <!-- BUKU INDUK PEGAWAI -->
+    <section id="page-arsip-rapor" class="page">
+      <div class="page-head"><h2>Arsip E-Rapor</h2><button class="btn-primary" onclick="asForm('rapor')">+ Unggah Berkas</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Tahun Pelajaran</th><th>Semester</th><th>Berkas</th><th>Aksi</th></tr></thead><tbody id="tbl-rapor"></tbody></table></div>
+    </section>
+    <section id="page-arsip-dkn" class="page">
+      <div class="page-head"><h2>Arsip DKN</h2><button class="btn-primary" onclick="asForm('dkn')">+ Unggah Berkas</button></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Tahun Pelajaran</th><th>Semester</th><th>Berkas</th><th>Aksi</th></tr></thead><tbody id="tbl-dkn"></tbody></table></div>
+    </section>
     <section id="page-tugas" class="page">
       <div class="page-head"><h2>Pembagian Tugas</h2>
         <div><button class="btn-secondary" onclick="ptSetting()">Setting</button> <button class="btn-primary" onclick="ptForm()">+ Tambah Pembagian Tugas</button></div></div>
@@ -1019,6 +1030,8 @@
         <button class="more-item" onclick="showPage('permintaan-surat')"><svg class="ico"><use href="#i-filetext"/></svg>Permintaan Surat</button>
         <button class="more-item" onclick="showPage('kalender')"><svg class="ico"><use href="#i-calendar"/></svg>Kalender Pendidikan</button>
         <button class="more-item" onclick="showPage('jadwal')"><svg class="ico"><use href="#i-clock"/></svg>Jadwal Pelajaran</button>
+        <button class="more-item" onclick="showPage('arsip-rapor')"><svg class="ico"><use href="#i-archive"/></svg>Arsip E-Rapor</button>
+        <button class="more-item" onclick="showPage('arsip-dkn')"><svg class="ico"><use href="#i-archive"/></svg>Arsip DKN</button>
         <button class="more-item" onclick="showPage('buku-induk')"><svg class="ico"><use href="#i-book"/></svg>Buku Induk Pegawai</button>
         <button class="more-item" onclick="showPage('tugas')"><svg class="ico"><use href="#i-filetext"/></svg>Pembagian Tugas</button>
         <button class="more-item admin-only" onclick="showPage('pengguna')"><svg class="ico"><use href="#i-users"/></svg>Pengguna</button>
@@ -1238,6 +1251,15 @@
     </div>
   </div>
 
+  <div id="modalArsipSiswa" class="modal"><div class="modal-box">
+    <h3 id="asJudul">Unggah Berkas</h3>
+    <div class="form-row"><label for="asTahun">Tahun Pelajaran</label><input id="asTahun" placeholder="2026/2027"></div>
+    <div class="form-row"><label for="asSemester">Semester</label><select id="asSemester"><option>Ganjil</option><option>Genap</option></select></div>
+    <div class="form-row"><label for="asFile">Berkas (boleh lebih dari satu, maks. 15 MB per berkas)</label><input type="file" id="asFile" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.zip,.rar,image/*"></div>
+    <p id="asInfo" class="page-sub"></p>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modalArsipSiswa')">Tutup</button><button class="btn-primary" id="asKirim" onclick="asSimpan()">Unggah</button></div>
+  </div></div>
+
   <div id="modalImpor" class="modal"><div class="modal-box modal-wide">
     <h3>Impor Data Pegawai</h3>
     <p>Unduh template, isi sheet "Pegawai", lalu pilih file tersebut.</p>
@@ -1330,7 +1352,7 @@
   }
 
   // ============ DATA (dimuat sekali saat login, lalu dipakai dari memori) ============
-  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], tugas: [], users: [], settings: {} };
+  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], tugas: [], arsipSiswa: [], users: [], settings: {} };
 
   // Untuk memuat ulang satu kelompok data setelah tambah / ubah / hapus.
   const COLLECTIONS = {
@@ -1342,6 +1364,7 @@
     kalender:    { action: 'getKalender',        render: () => renderKalender() },
     jadwal:      { action: 'getJadwal',          render: () => renderJadwal() },
     tugas:       { action: 'getTugas',           render: () => renderTugas() },
+    arsipSiswa:  { action: 'getArsipSiswa',      render: () => renderArsipSiswa() },
     users:       { action: 'getUsers',           render: () => renderUsers() },
     settings:    { action: 'getSettings',        render: () => renderSettingForm() }
   };
@@ -1354,7 +1377,7 @@
 
   function renderAll() {
     renderDashboard(); renderSuratMasuk(); renderSuratKeluar(); renderArsip();
-    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderTugas(); renderSettingForm(); renderUsers();
+    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderTugas(); renderArsipSiswa(); renderSettingForm(); renderUsers();
   }
 
   function reloadData(key) {
@@ -1393,7 +1416,7 @@
 
   const PAGE_TITLES = {
     'dashboard': 'Dashboard', 'surat-masuk': 'Surat Masuk', 'surat-keluar': 'Surat Keluar', 'arsip': 'Arsip',
-    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'tugas': 'Pembagian Tugas', 'tugas-detail': 'Detail Pembagian Tugas', 'tugas-form': 'Form Pembagian Tugas', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
+    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'arsip-rapor': 'Arsip E-Rapor', 'arsip-dkn': 'Arsip DKN', 'tugas': 'Pembagian Tugas', 'tugas-detail': 'Detail Pembagian Tugas', 'tugas-form': 'Form Pembagian Tugas', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
   };
 
   function toggleSidebar() { document.getElementById('shell').classList.toggle('collapsed'); }
@@ -2768,6 +2791,74 @@
         return reloadData('pegawai');
       })
       .catch(err => { info.textContent = 'Gagal: ' + err.message; btn.disabled = false; });
+  }
+
+  // ============ ARSIP KESISWAAN (E-Rapor & DKN) ============
+  const AS_JUDUL = { rapor: 'Arsip E-Rapor', dkn: 'Arsip DKN' };
+  let asJenis = 'rapor';
+
+  function renderArsipSiswa() {
+    Object.keys(AS_JUDUL).forEach(j => {
+      const kunci = r => r['Tahun Pelajaran'] + (r['Semester'] === 'Genap' ? '2' : '1');
+      const list = (DB.arsipSiswa || []).filter(r => r['Jenis'] === j).sort((a, b) => kunci(b).localeCompare(kunci(a)));
+      document.getElementById('tbl-' + j).innerHTML = list.map(r => {
+        const id = esc(r.ID);
+        const berkas = parseBerkas(r['Berkas']).map(f => '<div style="margin-bottom:6px"><a href="#" class="link-btn" data-file="' + esc(f.u) + '">' + esc(f.n) + '</a> ' +
+          '<button class="btn-danger" data-url="' + esc(f.u) + '" onclick="asHapus(\'' + id + '\',this.dataset.url)">Hapus</button></div>').join('') || 'Belum ada berkas';
+        return '<tr><td>' + esc(r['Tahun Pelajaran']) + '</td><td>' + esc(r['Semester']) + '</td><td>' + berkas + '</td><td>' +
+          '<button class="btn-secondary btn-sm" onclick="asForm(\'' + j + '\',\'' + id + '\')">+ Berkas</button> <button class="btn-danger" onclick="asHapus(\'' + id + '\',\'\')">Hapus semua</button></td></tr>';
+      }).join('') || '<tr><td colspan="4">Belum ada arsip. Klik "+ Unggah Berkas" untuk menambahkan.</td></tr>';
+    });
+  }
+
+  function asForm(jenis, id) {
+    const r = id ? DB.arsipSiswa.find(x => x.ID === id) : null;
+    const now = new Date(), y = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
+    asJenis = jenis;
+    document.getElementById('asJudul').textContent = 'Unggah Berkas ' + AS_JUDUL[jenis];
+    document.getElementById('asTahun').value = r ? r['Tahun Pelajaran'] : y + '/' + (y + 1);
+    document.getElementById('asSemester').value = r ? r['Semester'] : (now.getMonth() < 6 ? 'Genap' : 'Ganjil');
+    document.getElementById('asFile').value = '';
+    document.getElementById('asInfo').textContent = '';
+    openModal('modalArsipSiswa');
+  }
+
+  async function asSimpan() {
+    const tahun = val('asTahun').trim(), semester = val('asSemester'), jenis = asJenis;
+    const files = Array.from(document.getElementById('asFile').files);
+    const info = document.getElementById('asInfo'), btn = document.getElementById('asKirim');
+    if (!/^\d{4}\/\d{4}$/.test(tahun)) return alert('Isi tahun pelajaran dengan format 2026/2027.');
+    if (!files.length) return alert('Pilih minimal satu berkas.');
+    const besar = files.find(f => f.size > 15 * 1024 * 1024);
+    if (besar) return alert(besar.name + ' lebih dari 15 MB.');
+    btn.disabled = true;
+    let selesai = 0;
+    try {
+      for (const f of files) {
+        info.textContent = 'Mengunggah ' + (selesai + 1) + ' dari ' + files.length + ': ' + f.name;
+        const b64 = await new Promise((ok, gagal) => {
+          const fr = new FileReader();
+          fr.onload = () => ok(fr.result.split(',')[1]);
+          fr.onerror = () => gagal(new Error('Berkas tidak bisa dibaca.'));
+          fr.readAsDataURL(f);
+        });
+        const url = await api('uploadFile', b64, f.name, f.type || 'application/octet-stream');
+        // Dicatat satu per satu agar berkas yang sudah terunggah tidak hilang bila berikutnya gagal.
+        await api('addArsipSiswa', jenis, tahun, semester, [{ n: f.name, u: url }]);
+        selesai++;
+      }
+      await reloadData('arsipSiswa');
+      closeModal('modalArsipSiswa');
+    } catch (err) {
+      info.textContent = selesai + ' berkas tersimpan. Gagal: ' + err.message;
+      document.getElementById('asFile').value = '';
+      reloadData('arsipSiswa').catch(apiError);
+    } finally { btn.disabled = false; }
+  }
+
+  function asHapus(id, url) {
+    if (!confirm(url ? 'Hapus berkas ini dari arsip?' : 'Hapus seluruh arsip semester ini?')) return;
+    api('removeArsipSiswa', id, url).then(() => reloadData('arsipSiswa')).catch(apiError);
   }
 
   // ============ UTIL ============
