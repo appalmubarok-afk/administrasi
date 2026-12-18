@@ -502,6 +502,12 @@
   .pt-tabel td { vertical-align: top; }
   .pt-mapel { margin-bottom: 10px; min-width: 240px; }
   .pt-cek { display: inline-block; margin: 4px 10px 0 0; white-space: nowrap; }
+    .jd-tabel td { vertical-align: top; min-width: 120px; }
+  .jd-tabel select { margin-bottom: 4px; font-size: 12.5px; padding: 6px; }
+  .jd-x td { background: #fff7de; }
+  .jd-bentrok { outline: 2px solid #b02a2a; background: #fdecea; }
+  .jd-tab { margin: 0 6px 6px 0; }
+  .jd-tab.aktif { background: var(--hijau); color: #fff; }
   </style>
 </head>
 <body>
@@ -948,10 +954,13 @@
     <!-- JADWAL PELAJARAN -->
     <section id="page-jadwal" class="page">
       <div class="page-head">
-        <div><h2>Jadwal Pelajaran</h2><p class="page-sub">Susun jadwal per hari dan kelas, lengkap dengan guru dan ruang.</p></div>
-        <div class="head-actions"><button type="button" class="btn-primary btn-ico" onclick="bukaFormJadwal()"><svg class="ico"><use href="#i-plus"/></svg>Tambah Jadwal</button></div>
+        <div><h2>Jadwal Pelajaran</h2><p class="page-sub">Susun jadwal per semester: hari efektif, jam pelajaran, dan kegiatan khusus.</p></div>
+        <div class="head-actions"><button type="button" class="btn-primary btn-ico" onclick="jbBuka()"><svg class="ico"><use href="#i-plus"/></svg>Buat Jadwal Baru</button></div>
       </div>
-      <div class="filter-bar">
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Tahun Pelajaran</th><th>Semester</th><th>Hari Efektif</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody id="tblJadwalSusun"></tbody></table></div>
+      <details id="jdLama" style="margin-top:18px" hidden><summary>Jadwal lama (daftar per baris)</summary>
+        <div class="head-actions" style="margin:10px 0"><button type="button" class="btn-secondary" onclick="bukaFormJadwal()">Tambah Jadwal Lama</button></div>
+        <div class="filter-bar">
         <div class="f-field f-grow"><label for="jdCari">Cari</label><div class="f-search"><svg class="ico"><use href="#i-search"/></svg><input type="search" id="jdCari" placeholder="Mata pelajaran, guru, atau ruang…" oninput="renderJadwal()"></div></div>
         <div class="f-field"><label for="jdKelas">Kelas</label><select id="jdKelas" onchange="renderJadwal()"></select></div>
         <div class="f-field"><label for="jdHari">Hari</label><select id="jdHari" onchange="renderJadwal()"></select></div>
@@ -962,7 +971,22 @@
         <tbody id="tblJadwal"></tbody>
       </table>
       </div>
+      </details>
     </section>
+    <section id="page-jadwal-editor" class="page">
+      <div class="page-head"><h2 id="jeJudul">Susun Jadwal</h2><div><button class="btn-secondary" onclick="showPage('jadwal')">Kembali</button> <button class="btn-primary" id="jeSimpan" onclick="jdSimpan()">Simpan Jadwal</button></div></div>
+      <div class="pt-atas">
+        <div class="form-row"><label>Tahun Pelajaran</label><input id="jeTahun" onchange="JD.tahun=this.value.trim()"></div>
+        <div class="form-row"><label>Semester</label><select id="jeSem" onchange="JD.semester=this.value"><option>Ganjil</option><option>Genap</option></select></div>
+        <div class="form-row"><label>Menit per JP</label><input type="number" id="jeMnt" min="1" max="120" onchange="JD.mnt=Math.max(1,+this.value||40);jdRender()"></div>
+        <div class="form-row"><label>Jam mulai hari ini</label><input type="time" id="jeMulai" onchange="JD.days[jdHari()].mulai=this.value;jdRender()"></div>
+        <div class="form-row"><label>Kelas (kolom, pisahkan koma)</label><input id="jeKelas" onchange="jdKelas(this.value)"></div>
+      </div>
+      <div id="jeTabs" style="margin:8px 0"></div>
+      <div id="jeBentrok" class="page-sub" style="color:#b02a2a"></div>
+      <div class="table-wrap"><table class="data-table jd-tabel" id="jeTabel"></table></div>
+      <p style="margin-top:10px"><button class="btn-secondary" onclick="jdTambah('jp')">+ Baris JP</button> <button class="btn-secondary" onclick="jdTambah('x')">+ Kegiatan (istirahat, pembiasaan, dll)</button></p>
+</section>
 
     <!-- SETTING -->
     <section id="page-setting" class="page">
@@ -1251,6 +1275,19 @@
     </div>
   </div>
 
+  <div id="modalJadwalBaru" class="modal"><div class="modal-box modal-wide">
+    <h3>Buat Jadwal Baru</h3>
+    <div class="pt-atas">
+      <div class="form-row"><label>Tahun Pelajaran</label><input id="jbTahun" placeholder="2026/2027"></div>
+      <div class="form-row"><label>Semester</label><select id="jbSem"><option>Ganjil</option><option>Genap</option></select></div>
+      <div class="form-row"><label>Menit per JP</label><input type="number" id="jbMnt" min="1" max="120" value="40"></div>
+    </div>
+    <div class="form-row"><label>Hari efektif, jumlah JP per hari, dan jam mulai</label>
+      <table class="data-table"><thead><tr><th>Hari</th><th>Jumlah JP</th><th>Jam mulai</th></tr></thead><tbody><tr><td><label><input type="checkbox" id="jbH0" checked> Senin</label></td><td><input type="number" id="jbJp0" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai0" value="07:00"></td></tr><tr><td><label><input type="checkbox" id="jbH1" checked> Selasa</label></td><td><input type="number" id="jbJp1" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai1" value="07:00"></td></tr><tr><td><label><input type="checkbox" id="jbH2" checked> Rabu</label></td><td><input type="number" id="jbJp2" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai2" value="07:00"></td></tr><tr><td><label><input type="checkbox" id="jbH3" checked> Kamis</label></td><td><input type="number" id="jbJp3" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai3" value="07:00"></td></tr><tr><td><label><input type="checkbox" id="jbH4" checked> Jumat</label></td><td><input type="number" id="jbJp4" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai4" value="07:00"></td></tr><tr><td><label><input type="checkbox" id="jbH5"> Sabtu</label></td><td><input type="number" id="jbJp5" min="1" max="20" value="8" style="width:80px"></td><td><input type="time" id="jbMulai5" value="07:00"></td></tr></tbody></table></div>
+    <div class="form-row"><label>Kelas (kolom, pisahkan koma)</label><input id="jbKelas"></div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modalJadwalBaru')">Batal</button><button class="btn-primary" onclick="jbBuat()">Lanjut ke Tabel Jadwal</button></div>
+  </div></div>
+
   <div id="modalArsipSiswa" class="modal"><div class="modal-box">
     <h3 id="asJudul">Unggah Berkas</h3>
     <div class="form-row"><label for="asTahun">Tahun Pelajaran</label><input id="asTahun" placeholder="2026/2027"></div>
@@ -1352,7 +1389,7 @@
   }
 
   // ============ DATA (dimuat sekali saat login, lalu dipakai dari memori) ============
-  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], tugas: [], arsipSiswa: [], users: [], settings: {} };
+  const DB = { suratMasuk: [], suratKeluar: [], arsip: [], pegawai: [], permintaan: [], kalender: [], jadwal: [], tugas: [], jadwalSusun: [], arsipSiswa: [], users: [], settings: {} };
 
   // Untuk memuat ulang satu kelompok data setelah tambah / ubah / hapus.
   const COLLECTIONS = {
@@ -1365,6 +1402,7 @@
     jadwal:      { action: 'getJadwal',          render: () => renderJadwal() },
     tugas:       { action: 'getTugas',           render: () => renderTugas() },
     arsipSiswa:  { action: 'getArsipSiswa',      render: () => renderArsipSiswa() },
+    jadwalSusun: { action: 'getJadwalSusun',     render: () => renderJadwalSusun() },
     users:       { action: 'getUsers',           render: () => renderUsers() },
     settings:    { action: 'getSettings',        render: () => renderSettingForm() }
   };
@@ -1377,7 +1415,7 @@
 
   function renderAll() {
     renderDashboard(); renderSuratMasuk(); renderSuratKeluar(); renderArsip();
-    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderTugas(); renderArsipSiswa(); renderSettingForm(); renderUsers();
+    renderPermintaan(); renderKalender(); renderJadwal(); renderPegawai(); renderTugas(); renderJadwalSusun(); renderArsipSiswa(); renderSettingForm(); renderUsers();
   }
 
   function reloadData(key) {
@@ -1416,7 +1454,7 @@
 
   const PAGE_TITLES = {
     'dashboard': 'Dashboard', 'surat-masuk': 'Surat Masuk', 'surat-keluar': 'Surat Keluar', 'arsip': 'Arsip',
-    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'buku-induk': 'Buku Induk Pegawai', 'arsip-rapor': 'Arsip E-Rapor', 'arsip-dkn': 'Arsip DKN', 'tugas': 'Pembagian Tugas', 'tugas-detail': 'Detail Pembagian Tugas', 'tugas-form': 'Form Pembagian Tugas', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
+    'permintaan-surat': 'Permintaan Surat', 'kalender': 'Kalender Pendidikan', 'jadwal': 'Jadwal Pelajaran', 'jadwal-editor': 'Susun Jadwal', 'buku-induk': 'Buku Induk Pegawai', 'arsip-rapor': 'Arsip E-Rapor', 'arsip-dkn': 'Arsip DKN', 'tugas': 'Pembagian Tugas', 'tugas-detail': 'Detail Pembagian Tugas', 'tugas-form': 'Form Pembagian Tugas', 'pengguna': 'Pengguna', 'setting': 'Pengaturan'
   };
 
   function toggleSidebar() { document.getElementById('shell').classList.toggle('collapsed'); }
@@ -2859,6 +2897,136 @@
   function asHapus(id, url) {
     if (!confirm(url ? 'Hapus berkas ini dari arsip?' : 'Hapus seluruh arsip semester ini?')) return;
     api('removeArsipSiswa', id, url).then(() => reloadData('arsipSiswa')).catch(apiError);
+  }
+
+  // ============ JADWAL PELAJARAN (SUSUNAN) ============
+  const JD_HARI = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  let JD = null, jdIdx = 0;
+  function jdHari() { return JD.hari[jdIdx]; }
+  function jdMenit(t) { const p = String(t || '07:00').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function jdJam(m) { return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+
+  function jdEnc() {
+    const P = [], idx = s => { if (!s) return -1; let i = P.indexOf(s); if (i < 0) { P.push(s); i = P.length - 1; } return i; };
+    const d = JD.hari.map(h => ({ m: JD.days[h].mulai, s: JD.days[h].slots.map(s => s.t === 'x' ? { l: s.l, m: s.m } : { c: JD.kelas.map(k => { const c = s.c[k] || ['', '']; return [idx(c[0]), idx(c[1])]; }) }) }));
+    return JSON.stringify({ v: 1, mnt: JD.mnt, kelas: JD.kelas, hari: JD.hari, P: P, d: d });
+  }
+  function jdDec(teks) {
+    const o = JSON.parse(teks), days = {};
+    o.hari.forEach((h, i) => { days[h] = { mulai: o.d[i].m, slots: o.d[i].s.map(s => s.l !== undefined ? { t: 'x', l: s.l, m: s.m } : { t: 'jp', c: Object.fromEntries(o.kelas.map((k, j) => [k, [o.P[s.c[j][0]] || '', o.P[s.c[j][1]] || '']])) }) };
+    });
+    return { id: '', tahun: '', semester: 'Ganjil', mnt: o.mnt, kelas: o.kelas, hari: o.hari, days: days };
+  }
+
+  function renderJadwalSusun() {
+    const list = (DB.jadwalSusun || []).slice().sort((a, b) => (b['Tahun Pelajaran'] + (b['Semester'] === 'Genap' ? 2 : 1)).localeCompare(a['Tahun Pelajaran'] + (a['Semester'] === 'Genap' ? 2 : 1)));
+    document.getElementById('tblJadwalSusun').innerHTML = list.map(r => {
+      let o = {}; try { o = JSON.parse(r['Data']); } catch (e) {}
+      const id = esc(r.ID);
+      return '<tr><td>' + esc(r['Tahun Pelajaran']) + '</td><td>' + esc(r['Semester']) + '</td><td>' + esc((o.hari || []).join(', ')) + '</td><td>' + esc((o.kelas || []).join(', ')) +
+        '</td><td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="jdBuka(\'' + id + '\')">Buka</button> <button class="btn-danger" onclick="jdHapus(\'' + id + '\')">Hapus</button></td></tr>';
+    }).join('') || '<tr><td colspan="5">Belum ada jadwal. Klik "Buat Jadwal Baru".</td></tr>';
+    document.getElementById('jdLama').hidden = !DB.jadwal.length;
+  }
+
+  function jbBuka() {
+    const now = new Date(), y = now.getFullYear() - (now.getMonth() < 6 ? 1 : 0);
+    document.getElementById('jbTahun').value = y + '/' + (y + 1);
+    document.getElementById('jbSem').value = now.getMonth() < 6 ? 'Genap' : 'Ganjil';
+    document.getElementById('jbKelas').value = ptCfg().kelas.join(', ');
+    openModal('modalJadwalBaru');
+  }
+  function jbBuat() {
+    const tahun = val('jbTahun').trim(), mnt = +val('jbMnt');
+    if (!/^\d{4}\/\d{4}$/.test(tahun)) return alert('Isi tahun pelajaran dengan format 2026/2027.');
+    if (!(mnt > 0)) return alert('Isi menit per JP.');
+    const hari = [], days = {};
+    JD_HARI.forEach((h, i) => {
+      if (!document.getElementById('jbH' + i).checked) return;
+      const n = +val('jbJp' + i);
+      if (!(n > 0)) return;
+      hari.push(h);
+      days[h] = { mulai: val('jbMulai' + i) || '07:00', slots: Array.from({ length: n }, () => ({ t: 'jp', c: {} })) };
+    });
+    const kelas = val('jbKelas').split(',').map(x => x.trim()).filter(Boolean);
+    if (!hari.length) return alert('Centang minimal satu hari efektif dan isi jumlah JP.');
+    if (!kelas.length) return alert('Isi minimal satu kelas.');
+    JD = { id: '', tahun: tahun, semester: val('jbSem'), mnt: mnt, kelas: kelas, hari: hari, days: days };
+    closeModal('modalJadwalBaru'); jdEditor();
+  }
+  function jdBuka(id) {
+    const r = DB.jadwalSusun.find(x => x.ID === id);
+    try { JD = jdDec(r['Data']); } catch (e) { return alert('Data jadwal rusak.'); }
+    JD.id = id; JD.tahun = r['Tahun Pelajaran']; JD.semester = r['Semester']; jdEditor();
+  }
+  function jdEditor() {
+    jdIdx = 0;
+    document.getElementById('jeJudul').textContent = 'Jadwal ' + JD.tahun + ' Semester ' + JD.semester;
+    document.getElementById('jeTahun').value = JD.tahun; document.getElementById('jeSem').value = JD.semester;
+    document.getElementById('jeMnt').value = JD.mnt; document.getElementById('jeKelas').value = JD.kelas.join(', ');
+    jdRender(); showPage('jadwal-editor');
+  }
+  function jdKelas(v) {
+    const k = v.split(',').map(x => x.trim()).filter(Boolean);
+    if (!k.length) { document.getElementById('jeKelas').value = JD.kelas.join(', '); return; }
+    JD.kelas = Array.from(new Set(k)); jdRender();
+  }
+  function jdPilihHari(i) { jdIdx = i; jdRender(); }
+  function jdTambah(t) { JD.days[jdHari()].slots.push(t === 'jp' ? { t: 'jp', c: {} } : { t: 'x', l: 'Istirahat', m: 15 }); jdRender(); }
+  function jdGeser(i, d) { const s = JD.days[jdHari()].slots, j = i + d; if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; jdRender(); }
+  function jdHapusBaris(i) { JD.days[jdHari()].slots.splice(i, 1); jdRender(); }
+
+  function jdGuruDari(mapel, kelas) {
+    const sk = (DB.tugas || []).find(x => x['Tahun Pelajaran'] === JD.tahun && x['Semester'] === JD.semester);
+    if (!sk) return '';
+    const g = ptJson(sk.Data, { guru: [] }).guru.find(g => g.m.some(m => m.mapel === mapel && m.kelas.includes(kelas)));
+    return g ? g.nama : '';
+  }
+  function jdSet(i, kelasIdx, f, v) {
+    const s = JD.days[jdHari()].slots[i], k = JD.kelas[kelasIdx];
+    const c = s.c[k] = s.c[k] || ['', ''];
+    if (f === 0) { c[0] = v; c[1] = v ? jdGuruDari(v, k) : ''; } else c[1] = v;
+    jdRender();
+  }
+
+  function jdRender() {
+    const hari = jdHari(), d = JD.days[hari];
+    document.getElementById('jeMulai').value = d.mulai;
+    document.getElementById('jeTabs').innerHTML = JD.hari.map((h, i) => '<button class="btn-secondary jd-tab' + (i === jdIdx ? ' aktif' : '') + '" onclick="jdPilihHari(' + i + ')">' + h + '</button>').join('');
+    const mapel = Array.from(new Set(ptCfg().mapel.map(x => x[0])));
+    const aktif = DB.pegawai.filter(p => String(p['Status'] || 'Aktif').toLowerCase() === 'aktif');
+    let gr = aktif.filter(p => /guru|kepala (sekolah|madrasah)/i.test(p['Jabatan'])); if (!gr.length) gr = aktif;
+    const guru = gr.map(p => p['Nama Lengkap']);
+    const opsiSel = (list, cur) => '<option value="">-</option>' + list.concat(cur && !list.includes(cur) ? [cur] : []).map(v => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+    let t = jdMenit(d.mulai), no = 0, bentrok = [];
+    const baris = d.slots.map((s, i) => {
+      const dur = s.t === 'x' ? (+s.m || 0) : JD.mnt, waktu = jdJam(t) + ' - ' + jdJam(t + dur); t += dur;
+      const ctl = '<div style="margin-top:4px"><button class="btn-secondary btn-sm" onclick="jdGeser(' + i + ',-1)">↑</button> <button class="btn-secondary btn-sm" onclick="jdGeser(' + i + ',1)">↓</button> <button class="btn-danger" onclick="jdHapusBaris(' + i + ')">✕</button></div>';
+      if (s.t === 'x') {
+        return '<tr class="jd-x"><td>' + waktu + '</td><td><input style="width:140px" value="' + esc(s.l) + '" onchange="JD.days[jdHari()].slots[' + i + '].l=this.value.trim()||\'Kegiatan\';jdRender()"> ' +
+          '<input type="number" min="1" style="width:70px" value="' + dur + '" onchange="JD.days[jdHari()].slots[' + i + '].m=Math.max(1,+this.value||1);jdRender()"> mnt' + ctl + '</td><td colspan="' + JD.kelas.length + '"><b>' + esc(s.l) + '</b></td></tr>';
+      }
+      no++;
+      const pakai = {};
+      JD.kelas.forEach(k => { const g = (s.c[k] || [])[1]; if (g) pakai[g] = (pakai[g] || 0) + 1; });
+      Object.keys(pakai).filter(g => pakai[g] > 1).forEach(g => bentrok.push('JP ' + no + ' (' + waktu + '): ' + g));
+      return '<tr><td>' + waktu + '</td><td><b>JP ' + no + '</b>' + ctl + '</td>' + JD.kelas.map((k, j) => {
+        const c = s.c[k] || ['', ''];
+        return '<td class="' + (c[1] && pakai[c[1]] > 1 ? 'jd-bentrok' : '') + '"><select onchange="jdSet(' + i + ',' + j + ',0,this.value)">' + opsiSel(mapel, c[0]) + '</select><select onchange="jdSet(' + i + ',' + j + ',1,this.value)">' + opsiSel(guru, c[1]) + '</select></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    document.getElementById('jeTabel').innerHTML = '<thead><tr><th>Waktu</th><th>Kegiatan</th>' + JD.kelas.map(k => '<th>' + esc(k) + '</th>').join('') + '</tr></thead><tbody>' + baris + '</tbody>';
+    document.getElementById('jeBentrok').textContent = bentrok.length ? 'Guru mengajar di dua kelas pada jam yang sama: ' + bentrok.join('; ') : '';
+  }
+
+  function jdSimpan() {
+    if (!/^\d{4}\/\d{4}$/.test(JD.tahun)) return alert('Isi tahun pelajaran dengan format 2026/2027.');
+    const btn = document.getElementById('jeSimpan'); btn.disabled = true;
+    api('saveJadwalSusun', JD.id, JD.tahun, JD.semester, jdEnc())
+      .then(id => { JD.id = id; return reloadData('jadwalSusun'); }).then(() => showPage('jadwal')).catch(apiError).finally(() => { btn.disabled = false; });
+  }
+  function jdHapus(id) {
+    if (confirm('Hapus jadwal ini?')) api('deleteJadwalSusun', id).then(() => reloadData('jadwalSusun')).catch(apiError);
   }
 
   // ============ UTIL ============
